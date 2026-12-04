@@ -2,8 +2,17 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>闯关学习台 · 任何主题，任何人</title>
+<meta name="description" content="任何主题都能学的闯关式学习台：四拍教学、一次一题、划词笔记与荧光笔高亮，数据存在本机。">
+<meta name="theme-color" content="#0F6E56" id="metaThemeColor">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="闯关学习台">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
 <style>
 :root{
   --bg:#F6F8F9; --card:#FFFFFF; --line:#E3E8EA; --line-soft:#EEF2F3;
@@ -39,7 +48,8 @@ a{color:var(--blue);text-decoration:none}
 .topbar{position:sticky;top:0;z-index:30;background:var(--card);border-bottom:1px solid var(--line);}
 .topbar-in{max-width:1500px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 .logo{display:flex;align-items:center;gap:9px;font-weight:700;font-size:15px;white-space:nowrap}
-.logo .mark{width:26px;height:26px;border-radius:8px;background:var(--brand);color:#fff;display:grid;place-items:center;font-size:14px;font-weight:800}
+.logo .mark{width:26px;height:26px;border-radius:50%;background:none;display:grid;place-items:center;overflow:hidden;flex:none}
+.logo .mark svg{display:block;width:100%;height:100%}
 .topic-chip{background:var(--brand-soft);color:var(--brand-ink);border-radius:999px;padding:3px 12px;font-size:12px;font-weight:600;max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .progress-line{flex:1;min-width:280px;background:var(--line-soft);border:1px solid var(--line);border-radius:10px;padding:6px 12px;font-size:12.5px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .progress-line b{color:var(--ink)}
@@ -330,25 +340,95 @@ body[data-hl-off="1"] mark.hl-mark{background:transparent;border-bottom:0;paddin
 .ext-item label.field{margin-bottom:8px}
 .ext-item textarea{min-height:58px}
 .footer{max-width:1500px;margin:0 auto;padding:0 20px 30px;color:var(--ink-3);font-size:11.5px;text-align:center;line-height:1.7}
+
+/* ================= 手机端（≤760px） =================
+   原则：单列、内容优先、触摸目标够大、不出现横向滚动、抽屉改底部弹层。 */
+@media(max-width:760px){
+  html{-webkit-text-size-adjust:100%}
+  body{font-size:15px;padding-bottom:env(safe-area-inset-bottom)}
+  /* iOS 上输入框字号 <16px 会自动放大页面（要盖过各组件自带的小字号） */
+  input,select,textarea,input[type=text],input[type=password]{font-size:16px!important}
+
+  /* 顶栏：logo + 主题一行，图标按钮一行，进度条一行（都不裁切、都能点到） */
+  .topbar-in{padding:6px 10px;gap:6px}
+  .logo{font-size:14px;gap:6px}
+  .logo .mark{width:24px;height:24px;font-size:13px}
+  .topic-chip{flex:1 1 auto;min-width:0;max-width:none;padding:3px 10px;font-size:11.5px}
+  .top-actions{flex:1 1 100%;min-width:0;justify-content:flex-start;gap:4px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .top-actions::-webkit-scrollbar{display:none}
+  .top-actions .t-lbl{display:none}                 /* 窄屏只留图标 */
+  .icon-btn{padding:7px 8px;font-size:14px;min-height:36px;flex:none}
+  .progress-line{order:3;flex:1 1 100%;min-width:0;font-size:12px;padding:5px 10px}
+
+  /* 主体：内容列排最前，关卡地图和侧栏挪到后面 */
+  .layout{grid-template-columns:1fr;padding:12px;gap:12px}
+  #maincol{order:1}
+  .leftcol{order:2}
+  .rightcol{order:3;grid-template-columns:1fr}
+  .card{padding:15px;border-radius:13px}
+  .card h3{font-size:13.5px}
+  #mapSvg svg{width:100%;height:auto!important}
+
+  /* 按钮、选项、题号：手指够得着 */
+  .btn{padding:11px 16px;font-size:14px;min-height:42px}
+  .btn.sm{padding:8px 12px;font-size:13px;min-height:36px}
+  .btn-row{gap:8px}
+  .btn-row .btn{flex:1 1 auto}
+  .seg button{padding:11px 8px;font-size:13px}
+  .qnav .qchip{min-width:42px;min-height:40px;padding:8px 12px;font-size:13px}
+  .options{grid-template-columns:1fr}
+  .route-table,.glossary-table{font-size:12.5px}
+  .card,.visual,.visual-inline{overflow-x:auto}
+
+  /* 弹窗：贴边、留出安全区 */
+  .mask{padding:10px;align-items:flex-end}
+  .modal{width:100%;max-height:90vh;padding:18px 16px calc(18px + env(safe-area-inset-bottom));border-radius:16px}
+  .modal h2{font-size:17px}
+
+  /* 笔记抽屉：改成底部弹层 */
+  .notes-rail{display:none!important}
+  .notes-scrim{inset:0}
+  .notes-drawer{top:auto;left:0;right:0;bottom:0;width:auto;height:min(82vh,660px);
+    border-left:0;border-top:1px solid var(--line);border-radius:16px 16px 0 0;
+    transform:translateY(101%);padding-bottom:env(safe-area-inset-bottom)}
+  .notes-head{padding:12px 14px}
+  .notes-head::before{content:"";position:absolute;left:50%;top:6px;width:38px;height:4px;margin-left:-19px;border-radius:2px;background:var(--line)}
+  .notes-head{position:relative}
+  .note-ops button{padding:6px 6px;font-size:12.5px}
+
+  /* 划词气泡：允许换行，别顶出屏幕 */
+  .sel-bubble{white-space:normal;flex-wrap:wrap;max-width:calc(100vw - 16px);font-size:13px;padding:8px 10px}
+  .sel-bubble .icon-btn{padding:8px 10px;font-size:14px}
+  .hl-bubble{white-space:normal;flex-wrap:wrap;max-width:calc(100vw - 16px)}
+
+  /* 浮窗：别超出屏幕，交给系统滚动（不改 left/top，保住拖动） */
+  .float-pop{width:min(440px,calc(100vw - 16px));max-height:74vh}
+  .float-pop.min{width:48px;height:48px}
+  .footer{padding:0 14px calc(24px + env(safe-area-inset-bottom))}
+}
+/* 平板竖屏：两列侧栏别挤 */
+@media(min-width:761px) and (max-width:1180px){
+  .top-actions .t-lbl{display:inline}
+}
 </style>
 </head>
 <body>
 
 <div class="topbar">
   <div class="topbar-in">
-    <div class="logo"><span class="mark">关</span>闯关学习台</div>
+    <div class="logo"><span class="mark" aria-hidden="true"><svg viewBox="0 0 512 512" width="26" height="26"><defs><linearGradient id="logoCatBg" x1="0.1" y1="0" x2="0.9" y2="1"><stop offset="0" stop-color="#3FBFA9"/><stop offset="1" stop-color="#93D6A6"/></linearGradient><mask id="logoCatCut"><rect width="512" height="512" fill="#fff"/><path d="M322 332 C356 386 400 404 448 376 L514 338" stroke="#000" stroke-width="70" stroke-linecap="round" fill="none"/></mask></defs><circle cx="256" cy="256" r="250" fill="url(#logoCatBg)" mask="url(#logoCatCut)"/><path d="M322 332 C356 386 400 404 448 376" stroke="#fff" stroke-width="46" stroke-linecap="round" fill="none"/><g transform="translate(240 250) scale(0.84) translate(-256 -300)"><g fill="#fff" stroke="#fff" stroke-width="32" stroke-linejoin="round"><path d="M116 252 L142 176 L228 218 Z"/><path d="M396 252 L370 176 L284 218 Z"/></g><path fill="#fff" stroke="#fff" stroke-width="14" stroke-linejoin="round" d="M96 308 C96 238 168 206 256 206 C344 206 416 238 416 308 C416 374 342 414 256 414 C170 414 96 374 96 308 Z"/><path fill="#F4A9A2" d="M150 228 L154 198 L188 216 Z"/><path fill="#F4A9A2" d="M362 228 L358 198 L324 216 Z"/><g fill="none" stroke="#2F9C8B" stroke-width="19" stroke-linecap="round"><path d="M168 302 Q198 272 228 302"/><path d="M284 302 Q314 272 344 302"/></g><path fill="#2F9C8B" stroke="#2F9C8B" stroke-width="13" stroke-linejoin="round" d="M236 340 L276 340 L256 370 Z"/></g></svg></span>闯关学习台</div>
     <div class="topic-chip" id="topicChip">未选择主题</div>
     <div class="progress-line clickable" id="progressLine" title="点开进度总览，可跳到任意一关" role="button">📍 进度：还没开局 ｜ 填一个想学的主题就能开始</div>
     <div class="top-actions">
       <button class="icon-btn" id="btnSpeak" title="朗读当前这一屏（再点一次停止）" aria-label="朗读">🔊</button>
       <button class="icon-btn" id="btnDictate" title="语音作答：把说的话填进答案框" aria-label="语音作答">🎤</button>
-      <button class="icon-btn" id="btnGlossary" title="术语对照表：贴着按钮弹出，可拖动" aria-expanded="false" aria-controls="glossaryPop">📖 术语</button>
-      <button class="icon-btn" id="btnChat" title="就当前关卡和题目问 AI 教练（可拖动）" aria-expanded="false" aria-controls="chatPop">💬 问教练</button>
-      <button class="icon-btn" id="btnNotes" title="划选页面文字，快速记进侧边笔记区" aria-expanded="false" aria-controls="notesDrawer">📝 笔记 <span class="float-badge" id="notesBadge" hidden>0</span></button>
-      <button class="icon-btn" id="btnSettings">⚙ 教练设置</button>
-      <button class="icon-btn" id="btnTheme">◐ 深浅色</button>
-      <button class="icon-btn" id="btnHistory">历史主题</button>
-      <button class="icon-btn" id="btnNew">＋ 新主题</button>
+      <button class="icon-btn" id="btnGlossary" title="术语对照表：贴着按钮弹出，可拖动" aria-label="术语" aria-expanded="false" aria-controls="glossaryPop">📖 <span class="t-lbl">术语</span></button>
+      <button class="icon-btn" id="btnChat" title="就当前关卡和题目问 AI 教练（可拖动）" aria-label="问教练" aria-expanded="false" aria-controls="chatPop">💬 <span class="t-lbl">问教练</span></button>
+      <button class="icon-btn" id="btnNotes" title="划选页面文字，快速记进侧边笔记区" aria-label="笔记" aria-expanded="false" aria-controls="notesDrawer">📝 <span class="t-lbl">笔记</span> <span class="float-badge" id="notesBadge" hidden>0</span></button>
+      <button class="icon-btn" id="btnSettings" title="教练设置" aria-label="教练设置">⚙ <span class="t-lbl">教练设置</span></button>
+      <button class="icon-btn" id="btnTheme" title="深浅色切换" aria-label="深浅色切换">◐ <span class="t-lbl">深浅色</span></button>
+      <button class="icon-btn" id="btnHistory" title="历史主题" aria-label="历史主题">🕘 <span class="t-lbl">历史主题</span></button>
+      <button class="icon-btn" id="btnNew" title="开一个新主题" aria-label="新主题">＋ <span class="t-lbl">新主题</span></button>
     </div>
   </div>
   <!-- 生成进度条：挂在顶栏内部，随顶栏常驻，绝不覆盖题目页面 -->
@@ -521,9 +601,44 @@ body[data-hl-off="1"] mark.hl-mark{background:transparent;border-bottom:0;paddin
     </details>
 
     <div class="sub" id="cfgSavedHint" style="margin:12px 0 0;min-height:16px">改动会自动保存，下次打开自动带出</div>
+    <div class="divider"></div>
+    <div style="font-weight:700;font-size:13px;margin-bottom:6px">📱↔💻 手机和电脑互通</div>
+    <div class="muted" style="margin-bottom:8px">学习记录、笔记、高亮只存在这台设备上。要在手机和电脑之间对上，用快照导出 / 导入合并。</div>
+    <div class="btn-row" style="margin-bottom:4px">
+      <button class="btn ghost sm" id="btnOpenSync">打开跨设备互通</button>
+    </div>
     <div class="btn-row">
       <button class="btn primary" id="btnSaveCfg">完成</button>
       <button class="btn ghost" id="btnTestCfg">测一下连通</button>
+    </div>
+  </div>
+</div>
+
+<!-- 跨设备互通弹窗 -->
+<div class="mask" id="maskSync">
+  <div class="modal">
+    <h2>📱↔💻 跨设备互通</h2>
+    <div class="sub">学习记录、笔记、高亮现在只存在这台设备的浏览器里。两台设备想对上：在一台导出快照，在另一台导入。<b>API Key 和 MCP Token 不会进快照</b>。</div>
+    <div class="muted" id="syncLocalInfo" style="margin-bottom:10px"></div>
+    <div style="font-weight:700;font-size:13px;margin-bottom:8px">① 这台设备导出</div>
+    <div class="btn-row" style="margin-bottom:6px">
+      <button class="btn primary" id="btnSyncExport">导出快照文件</button>
+      <button class="btn ghost" id="btnSyncCopy">复制同步码</button>
+    </div>
+    <div class="divider"></div>
+    <div style="font-weight:700;font-size:13px;margin-bottom:8px">② 导入另一台设备的快照</div>
+    <textarea id="syncText" placeholder="把另一台设备复制的同步码粘到这里，或者点下面「选择文件」" style="min-height:120px;font-family:ui-monospace,Consolas,monospace;font-size:12px"></textarea>
+    <div class="sub" id="syncPreview" style="margin:6px 0;min-height:16px"></div>
+    <div class="voice-set"><input type="checkbox" id="syncWithCfg"><label for="syncWithCfg">同时导入教练设置（接口 / 模型 / 语音，密钥仍用本机的）</label></div>
+    <div class="btn-row">
+      <button class="btn primary" id="btnSyncMerge">合并导入</button>
+      <button class="btn ghost" id="btnSyncReplace">整包覆盖</button>
+      <button class="btn ghost" id="btnSyncFile">选择文件…</button>
+      <button class="btn ghost" onclick="closeModal('maskSync')">关闭</button>
+    </div>
+    <div class="muted" style="margin-top:10px">
+      <b>合并导入</b>：两边的东西都留，同一条按修改时间取新的，你在一台删掉的不会在另一台复活。<br>
+      <b>整包覆盖</b>：这台设备上快照里没有的笔记、高亮、历史会被丢掉，慎用。
     </div>
   </div>
 </div>
@@ -620,6 +735,8 @@ body[data-hl-off="1"] mark.hl-mark{background:transparent;border-bottom:0;paddin
    ========================================================= */
 const LS = 'universal-learning-coach-v1';
 const CFG_KEY = LS + '-cfg';   // 配置单独存一份：刷新 / 换主题 / 清空学习数据 / 导入都动不到它
+const SAVEDAT_KEY = LS + '-savedat';   // 本机最近一次改动时间：跨设备合并时用来比新旧
+const TOMB_KEY = LS + '-tomb';         // 删除墓碑：记录「这条在什么时候被删了」，合并时不会把删掉的东西复活
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today = () => new Date().toISOString().slice(0,10);
@@ -722,6 +839,7 @@ function saveCfg(){
 function save(){
   saveCfg();   // 配置先写、必写；学习数据写失败也不影响配置
   try{ localStorage.setItem(LS, JSON.stringify(S)); }catch(e){ toast('本地存储写不进去，记得导出备份'); }
+  touchLocal();
 }
 
 /* ---------- 通用关卡骨架（不编造任何学科事实） ---------- */
@@ -2313,6 +2431,7 @@ function readArchives(){
   catch(e){ return []; }
 }
 function writeArchives(list){
+  touchLocal();
   try{ localStorage.setItem(ARCH_KEY, JSON.stringify(list)); return true; }
   catch(e){
     if(list.length>1){ list.pop(); return writeArchives(list); }  // 空间不足就丢最旧的
@@ -2381,7 +2500,9 @@ function exportArchive(i){
 function deleteArchive(i){
   const a=readArchives()[i]; if(!a) return;
   if(!confirm('删除历史「'+a.topic+'」？不可撤销，建议先导出。')) return;
-  const list=readArchives(); list.splice(i,1); writeArchives(list); renderHistory();
+  const list=readArchives(); const gone=list.splice(i,1)[0];
+  if(gone && gone.id) tombAdd('archives', gone.id);
+  writeArchives(list); renderHistory();
   toast('已删除');
 }
 function exportAllArchives(){
@@ -2682,6 +2803,7 @@ function loadNotes(){
   }catch(e){ return []; }
 }
 function saveNotes(){
+  touchLocal();
   try{ localStorage.setItem(NOTE_KEY, JSON.stringify(notesAll)); return true; }
   catch(e){ toast('笔记写不进本地存储（无痕模式或空间满），记得先导出备份'); return false; }
 }
@@ -2756,11 +2878,12 @@ function renderNotes(){
       '</div></div>';
   }).join('');
 }
-function setNoteMemo(id,v){ const n=findNote(id); if(n){ n.memo=v; saveNotes(); } }
+function setNoteMemo(id,v){ const n=findNote(id); if(n){ n.memo=v; n.updatedAt=new Date().toISOString(); saveNotes(); } }
 function delNote(id){
   const i=notesAll.findIndex(n=>n.id===id); if(i<0) return;
   if(!confirm('删掉这条笔记？')) return;
-  notesAll.splice(i,1); saveNotes(); renderNotes(); toast('已删除');
+  const gone=notesAll.splice(i,1)[0]; if(gone) tombAdd('notes', gone.id);
+  saveNotes(); renderNotes(); toast('已删除');
 }
 function copyText(t,msg){
   const done=()=>toast(msg||'已复制');
@@ -2793,6 +2916,7 @@ function copyAllNotes(){ if(!notesAll.length){ toast('还没有笔记'); return;
 function clearAllNotes(){
   if(!notesAll.length){ toast('还没有笔记'); return; }
   if(!confirm('清空全部 '+notesAll.length+' 条笔记？不可撤销，建议先导出。')) return;
+  notesAll.forEach(n=>tombAdd('notes', n.id));
   notesAll=[]; saveNotes(); renderNotes(); toast('笔记已清空');
 }
 
@@ -2821,6 +2945,7 @@ function loadHighlights(){
   }catch(e){ return []; }
 }
 function saveHighlights(){
+  touchLocal();
   try{ localStorage.setItem(HL_KEY, JSON.stringify(hlAll)); return true; }
   catch(e){ toast('高亮写不进本地存储，记得先导出笔记备份'); return false; }
 }
@@ -2921,13 +3046,15 @@ function hlAnchorFor(root,range,raw){
 }
 function addHighlight(anchor,color,noteId){
   if(!anchor || !anchor.text) return null;
+  const now=new Date().toISOString();
   const dup=hlAll.find(h=>h.text===anchor.text && h.prefix===anchor.prefix && h.suffix===anchor.suffix && h.nth===anchor.nth);
   if(dup){
     if(color) dup.color=color;
     if(noteId) dup.noteId=noteId;
+    dup.updatedAt=now;
     saveHighlights(); replayHighlights(); return dup;
   }
-  const h=Object.assign({id:uid(),color:color||hlColor,noteId:noteId||'',createdAt:new Date().toISOString()},noteContext(),anchor);
+  const h=Object.assign({id:uid(),color:color||hlColor,noteId:noteId||'',createdAt:now,updatedAt:now},noteContext(),anchor);
   hlAll.unshift(h);
   if(hlAll.length>HL_MAX) hlAll.length=HL_MAX;
   saveHighlights(); replayHighlights();
@@ -2935,11 +3062,12 @@ function addHighlight(anchor,color,noteId){
 }
 function delHighlight(id){
   const i=hlAll.findIndex(h=>h.id===id); if(i<0) return;
-  hlAll.splice(i,1); saveHighlights(); replayHighlights(); refreshNotesForHl(); toast('已取消高亮');
+  const gone=hlAll.splice(i,1)[0]; if(gone) tombAdd('highlights', gone.id);
+  saveHighlights(); replayHighlights(); refreshNotesForHl(); toast('已取消高亮');
 }
 function setHlColor(id,c){
   const h=hlAll.find(x=>x.id===id); if(!h) return;
-  h.color=c; saveHighlights(); replayHighlights(); refreshNotesForHl();
+  h.color=c; h.updatedAt=new Date().toISOString(); saveHighlights(); replayHighlights(); refreshNotesForHl();
 }
 function updateHlStat(){
   const el=$('#hlStat'); if(el) el.textContent=hlAll.length+' 处高亮';
@@ -2959,6 +3087,7 @@ function setHlPick(c){
 function clearHighlights(){
   if(!hlAll.length){ toast('还没有高亮'); return; }
   if(!confirm('清除全部 '+hlAll.length+' 处高亮？笔记会保留，不可撤销。')) return;
+  hlAll.forEach(h=>tombAdd('highlights', h.id));
   hlAll=[]; saveHighlights(); replayHighlights(); refreshNotesForHl(); toast('高亮已清除，笔记还在');
 }
 function flashHl(id){
@@ -3042,7 +3171,8 @@ function onSelEnd(){
 }
 function addNote(text,anchor){
   const t=String(text||'').trim(); if(!t) return null;
-  const n=Object.assign({id:uid(),text:t,memo:'',createdAt:new Date().toISOString()},noteContext());
+  const now=new Date().toISOString();
+  const n=Object.assign({id:uid(),text:t,memo:'',createdAt:now,updatedAt:now},noteContext());
   notesAll.unshift(n);
   if(notesAll.length>NOTE_MAX) notesAll.length=NOTE_MAX;
   saveNotes();
@@ -3185,6 +3315,183 @@ setNotesOpen(notesStartOpen);
 if(S.view==='learn' && !S.packs[S.levels[S.cur] && S.levels[S.cur].id] && S.engine!=='ai') ensurePack().then(render);
 initFloatPanels();
 render();
+
+/* ================= 跨设备互通：快照导出 / 导入合并 =================
+   现在数据只存在本机浏览器里。快照把「当前主题 + 历史归档 + 笔记 + 高亮」打成一个 JSON，
+   在另一台设备导入时按记录 id 合并（不是整包覆盖），所以两边各自新增的东西都能留下。
+   API Key、MCP Token 永远不进快照。 */
+const TOMB_MAX = 800;
+function touchLocal(){ try{ localStorage.setItem(SAVEDAT_KEY, new Date().toISOString()); }catch(e){} }
+function localSavedAt(){ try{ return localStorage.getItem(SAVEDAT_KEY)||''; }catch(e){ return ''; } }
+function blankTomb(){ return { notes:{}, highlights:{}, archives:{} }; }
+function readTomb(){
+  try{
+    const t=JSON.parse(localStorage.getItem(TOMB_KEY)||'{}');
+    if(!t || typeof t!=='object') return blankTomb();
+    ['notes','highlights','archives'].forEach(k=>{ if(!t[k] || typeof t[k]!=='object') t[k]={}; });
+    return t;
+  }catch(e){ return blankTomb(); }
+}
+function writeTomb(t){ try{ localStorage.setItem(TOMB_KEY, JSON.stringify(t)); }catch(e){} }
+function tombAdd(kind,id){
+  if(!id) return;
+  const t=readTomb(); const m=t[kind];
+  m[id]=new Date().toISOString();
+  const ks=Object.keys(m);
+  if(ks.length>TOMB_MAX){
+    ks.sort((a,b)=>String(m[a]).localeCompare(String(m[b])));
+    ks.slice(0, ks.length-TOMB_MAX).forEach(k=>delete m[k]);
+  }
+  writeTomb(t);
+}
+function mergeTomb(a,b){
+  const out=blankTomb();
+  ['notes','highlights','archives'].forEach(k=>{
+    const x=(a&&a[k])||{}, y=(b&&b[k])||{};
+    Object.keys(x).forEach(id=>{ out[k][id]=String(x[id]||''); });
+    Object.keys(y).forEach(id=>{ const cur=out[k][id]; out[k][id]=(!cur || String(y[id]||'')>cur) ? String(y[id]||'') : cur; });
+  });
+  return out;
+}
+function itemTime(x){ return String((x && (x.updatedAt || x.createdAt || x.savedAt)) || ''); }
+function isGone(tomb,kind,x){
+  const ts=tomb[kind] && x && x.id ? tomb[kind][x.id] : null;
+  return !!ts && String(ts) >= itemTime(x);
+}
+/* 合并一组记录：同 id 取新的；同内容但两端各建了一条（id 不同）也只留新的那条 */
+function mergeRecords(local, incoming, tomb, kind, keyOf, cap){
+  const map=new Map(), stat={ added:0, updated:0, removed:0 };
+  const put=(x,fromIncoming)=>{
+    if(!x || !x.id) return;
+    if(isGone(tomb,kind,x)){ if(fromIncoming) stat.removed++; return; }
+    const old=map.get(x.id);
+    if(!old){ map.set(x.id,x); if(fromIncoming) stat.added++; return; }
+    if(itemTime(x) > itemTime(old)){ map.set(x.id,x); if(fromIncoming) stat.updated++; }
+  };
+  local.forEach(x=>put(x,false));
+  incoming.forEach(x=>put(x,true));
+  const byKey=new Map(), out=[];
+  Array.from(map.values()).sort((a,b)=>itemTime(b).localeCompare(itemTime(a))).forEach(x=>{
+    const k=keyOf(x); const dup=byKey.get(k);
+    if(dup){ if(itemTime(x) > itemTime(dup)){ out[out.indexOf(dup)]=x; byKey.set(k,x); } return; }
+    byKey.set(k,x); out.push(x);
+  });
+  out.sort((a,b)=>String(b.createdAt||b.savedAt||'').localeCompare(String(a.createdAt||a.savedAt||'')));
+  if(out.length>cap) out.length=cap;
+  return { list:out, stat:stat };
+}
+function buildSnapshot(){
+  const st=JSON.parse(JSON.stringify(S));
+  delete st.settings;
+  ['_draft','peek','_extTab','peekQ','briefPage','judgePick','hintFor','chats','_extraFor','_chatBusy','_glossQ'].forEach(k=>delete st[k]);
+  const cfg=JSON.parse(JSON.stringify(S.settings||{}));
+  delete cfg.key;                                        // 密钥不进快照
+  if(cfg.ext && Array.isArray(cfg.ext.mcp)) cfg.ext.mcp=cfg.ext.mcp.map(m=>Object.assign({},m,{token:''}));
+  return {
+    app:'learning-coach', v:1, kind:'snapshot',
+    exportedAt:new Date().toISOString(), savedAt:localSavedAt()||new Date().toISOString(),
+    current:{ topic:S.topic||'', state:st },
+    archives:readArchives(), notes:notesAll.slice(), highlights:hlAll.slice(),
+    settings:cfg, tombstones:readTomb()
+  };
+}
+function snapshotText(){ return JSON.stringify(buildSnapshot()); }
+function syncSummary(){
+  const a=readArchives().length;
+  return '本机现有：'+(S.topic?'当前主题「'+S.topic+'」':'当前没有主题')+' · 历史 '+a+' 份 · 笔记 '+notesAll.length+' 条 · 高亮 '+hlAll.length+' 处';
+}
+function exportSnapshot(){
+  const text=snapshotText();
+  download('学习教练-快照-'+today()+'.json', text, 'application/json;charset=utf-8');
+  toast('快照已导出（不含密钥）');
+}
+function copySnapshot(){ copyText(snapshotText(), '同步码已复制，粘到另一台设备即可'); }
+function readSyncInput(){
+  const raw=($('#syncText').value||'').trim();
+  if(!raw){ toast('先粘同步码，或者点「选择文件」'); return null; }
+  let d; try{ d=JSON.parse(raw); }catch(e){ toast('JSON 解析失败：'+e.message); return null; }
+  if(!d || d.kind!=='snapshot' || !d.current){ toast('这不是学习教练的快照（缺 kind:snapshot）'); return null; }
+  return d;
+}
+function previewSnapshot(){
+  const d=readSyncInput(); if(!d) return;
+  $('#syncPreview').textContent='这份快照来自 '+(String(d.exportedAt||'').slice(0,16).replace('T',' ')||'未知时间')
+    +'：当前主题「'+esc((d.current&&d.current.topic)||'（空）')+'」 · 历史 '+(d.archives||[]).length+' 份 · 笔记 '+(d.notes||[]).length+' 条 · 高亮 '+(d.highlights||[]).length+' 处';
+}
+function applySnapshot(d, mode, withCfg){
+  const replace = mode==='replace';
+  const tomb = replace ? mergeTomb(blankTomb(), d.tombstones) : mergeTomb(readTomb(), d.tombstones);
+  const takeAll=(arr,kind,cap)=>({ list:(arr||[]).filter(x=>x && x.id && !isGone(tomb,kind,x)).slice(0,cap), stat:{added:(arr||[]).length,updated:0,removed:0} });
+  const n = replace ? takeAll(d.notes,'notes',NOTE_MAX)
+    : mergeRecords(notesAll, d.notes||[], tomb, 'notes', x=>[x.topic,x.levelId,x.text].join('|'), NOTE_MAX);
+  const h = replace ? takeAll(d.highlights,'highlights',HL_MAX)
+    : mergeRecords(hlAll, d.highlights||[], tomb, 'highlights', x=>[x.topic,x.text,x.prefix,x.suffix,x.nth].join('|'), HL_MAX);
+  const a = replace ? takeAll(d.archives,'archives',ARCH_MAX)
+    : mergeRecords(readArchives(), d.archives||[], tomb, 'archives', x=>[x.topic,x.questions,x.savedAt].join('|'), ARCH_MAX);
+  writeTomb(tomb);
+  notesAll=n.list; hlAll=h.list;
+  writeArchives(a.list);
+  let topicMsg='当前主题保留本机的';
+  const incomingNew = String(d.savedAt||'') > localSavedAt();
+  if(replace || (incomingNew && d.current && d.current.state)){
+    const keep=S.settings;
+    S=Object.assign(blankState(), JSON.parse(JSON.stringify(d.current.state)));
+    S.settings=keep; S.peek=null; S.peekQ=null; S.judgePick=null;
+    topicMsg='当前主题换成快照里的「'+(S.topic||'（空）')+'」';
+  }
+  if(withCfg && d.settings){
+    const localKey=S.settings.key, localTokens=(ext().mcp||[]).map(m=>m.token||'');
+    const merged=mergeSettings(d.settings);
+    merged.key=localKey;                                   // 密钥永远用本机这份
+    (merged.ext.mcp||[]).forEach((m,i)=>{ m.token=localTokens[i]||''; });
+    S.settings=merged; saveCfg();
+  }
+  saveNotes(); saveHighlights(); save();
+  replayHighlights(); refreshNotesForHl(); renderNotes(); updateNotesBadge();
+  if(typeof renderHistory==='function') renderHistory();
+  render();
+  $('#syncText').value=''; $('#syncPreview').textContent='';
+  closeModal('maskSync');
+  toast('导入完成：笔记 +'+n.stat.added+' / 更新 '+n.stat.updated
+    +' · 高亮 +'+h.stat.added+' · 历史 +'+a.stat.added+'；'+topicMsg);
+}
+function doSyncImport(mode){
+  const d=readSyncInput(); if(!d) return;
+  if(mode==='replace' && !confirm('整包覆盖会丢掉这台设备上快照里没有的笔记、高亮和历史，确定继续？')) return;
+  applySnapshot(d, mode, $('#syncWithCfg').checked);
+}
+function pickSyncFile(){
+  const inp=document.createElement('input'); inp.type='file'; inp.accept='.json,application/json';
+  inp.onchange=()=>{
+    const f=inp.files && inp.files[0]; if(!f) return;
+    const r=new FileReader();
+    r.onload=()=>{ $('#syncText').value=String(r.result||''); previewSnapshot(); };
+    r.onerror=()=>toast('文件读不出来');
+    r.readAsText(f);
+  };
+  inp.click();
+}
+$('#btnSyncExport').onclick=exportSnapshot;
+$('#btnSyncCopy').onclick=copySnapshot;
+$('#btnSyncMerge').onclick=()=>doSyncImport('merge');
+$('#btnSyncReplace').onclick=()=>doSyncImport('replace');
+$('#btnSyncFile').onclick=pickSyncFile;
+$('#syncText').addEventListener('input', ()=>{ clearTimeout(previewSnapshot._t); previewSnapshot._t=setTimeout(previewSnapshot, 400); });
+$('#btnOpenSync').onclick=()=>{ $('#syncLocalInfo').textContent=syncSummary(); $('#syncPreview').textContent=''; openModal('maskSync'); };
+
+/* ================= PWA：离线可用 + 加到桌面 ================= */
+function syncThemeColor(){
+  const m=$('#metaThemeColor'); if(!m) return;
+  m.setAttribute('content', document.body.getAttribute('data-theme')==='dark' ? '#141A1C' : '#0F6E56');
+}
+syncThemeColor();
+document.getElementById('btnTheme').addEventListener('click', syncThemeColor);
+if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
+  window.addEventListener('load', ()=>{
+    navigator.serviceWorker.register('./sw.js').catch(()=>{ /* 本地 file:// 或被拦截时静默跳过，不影响使用 */ });
+  });
+}
+
 </script>
 </body>
 </html>
