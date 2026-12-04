@@ -11,6 +11,9 @@
   --brand:#0F6E56; --brand-soft:#E1F5EE; --brand-ink:#0A4C3C;
   --blue:#185FA5; --blue-soft:#E6F1FB; --amber:#BA7517; --amber-soft:#FAEEDA;
   --red:#A32D2D; --red-soft:#FCEBEB; --purple:#6C5FC0; --purple-soft:#EFEDFA;
+  --hl-yellow:#FFE39B; --hl-green:#C6EFCF; --hl-blue:#CBE3FF; --hl-pink:#FFD3E2;
+  --hl-line-yellow:#D79B18; --hl-line-green:#3E9C5B; --hl-line-blue:#3B7FC4; --hl-line-pink:#CE5585;
+  --sel-bg:#B7E7D5;
   --radius:14px; --shadow:0 1px 2px rgba(20,40,45,.04),0 8px 24px rgba(20,40,45,.05);
   --font:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
 }
@@ -20,6 +23,9 @@ body[data-theme="dark"]{
   --brand:#4CC2A0; --brand-soft:#1B3B33; --brand-ink:#8BE0C6;
   --blue:#68A9EA; --blue-soft:#1C3047; --amber:#E0A950; --amber-soft:#3B2E17;
   --red:#E57C7C; --red-soft:#3B2020; --purple:#A79BEE; --purple-soft:#2C2745;
+  --hl-yellow:#6A5218; --hl-green:#204C2E; --hl-blue:#1D3C5E; --hl-pink:#552A3C;
+  --hl-line-yellow:#D9AC46; --hl-line-green:#5FB87C; --hl-line-blue:#69A6E6; --hl-line-pink:#DE7FA6;
+  --sel-bg:#2B5C4B;
   --shadow:0 1px 2px rgba(0,0,0,.2),0 8px 24px rgba(0,0,0,.18);
 }
 *{box-sizing:border-box}
@@ -159,6 +165,71 @@ textarea{resize:vertical;min-height:88px;line-height:1.6}
 .hint-box{margin-top:10px;background:var(--amber-soft);color:var(--amber);border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.7}
 .hint-box b{color:var(--amber)}
 
+/* ---------- 划词笔记：贴着选区的气泡 + 右侧笔记抽屉 ---------- */
+.sel-bubble{position:fixed;z-index:70;display:flex;align-items:center;gap:8px;padding:6px 8px 6px 12px;background:var(--card);border:1px solid var(--line);border-radius:11px;box-shadow:0 12px 34px rgba(20,40,45,.2);font-size:12px;white-space:nowrap}
+.sel-bubble[hidden]{display:none!important}
+.sel-bubble .sb-count{color:var(--ink-3);font-size:11.5px}
+.sel-bubble .icon-btn{padding:3px 8px;font-size:13px;line-height:1.2}
+
+.notes-rail{position:fixed;right:0;top:52%;transform:translateY(-50%);z-index:36;writing-mode:vertical-rl;display:flex;align-items:center;gap:8px;padding:12px 7px;background:var(--card);border:1px solid var(--line);border-right:0;border-radius:12px 0 0 12px;box-shadow:-6px 8px 24px rgba(20,40,45,.1);color:var(--ink-2);font-size:12.5px;font-weight:700}
+.notes-rail:hover{border-color:var(--brand);color:var(--brand)}
+.notes-rail .nb{min-width:17px;height:17px;border-radius:9px;background:var(--brand);color:#fff;font-size:10px;font-weight:700;display:grid;place-items:center;padding:0 4px;writing-mode:horizontal-tb}
+body[data-notes-open="1"] .notes-rail{display:none}
+
+.notes-scrim{position:fixed;inset:var(--notes-top,64px) 0 0 0;z-index:35;background:rgba(20,40,45,.18)}
+.notes-scrim[hidden]{display:none!important}
+@media(min-width:1280px){.notes-scrim{display:none!important}}
+
+.notes-drawer{position:fixed;right:0;top:var(--notes-top,64px);bottom:0;z-index:36;width:min(360px,92vw);background:var(--card);border-left:1px solid var(--line);box-shadow:-14px 0 40px rgba(20,40,45,.12);display:flex;flex-direction:column;transform:translateX(101%);transition:transform .22s ease;visibility:hidden}
+body[data-notes-open="1"] .notes-drawer{transform:none;visibility:visible}
+@media(min-width:1280px){body[data-notes-open="1"] .layout{padding-right:380px}}
+@media(max-width:760px){.notes-drawer{width:100vw}}
+.notes-head{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line);flex:none}
+.notes-head b{font-size:13.5px}
+.notes-head .spacer{margin-left:auto}
+.notes-head .nc{color:var(--ink-3);font-size:11.5px}
+.notes-head .icon-btn{padding:3px 9px;font-size:15px;line-height:1.2}
+.notes-tools{padding:10px 12px;border-bottom:1px solid var(--line-soft);flex:none}
+.notes-tools input[type=text]{padding:7px 10px;font-size:12.5px}
+.notes-tools .seg{margin-top:8px}
+.notes-tools .seg button{padding:6px 8px;font-size:12px}
+.notes-tools .btn-row{margin-top:8px;gap:6px}
+.notes-tools .btn.sm{padding:4px 9px;font-size:11.5px}
+.notes-list{flex:1;overflow:auto;padding:10px 12px;-webkit-overflow-scrolling:touch}
+.note-item{border:1px solid var(--line);border-radius:11px;padding:10px 11px;margin-bottom:9px;background:var(--bg)}
+.note-item.flash{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
+.note-meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:10.5px;color:var(--ink-3);margin-bottom:7px}
+.note-meta .pill{font-size:10px;padding:1px 7px}
+.note-quote{margin:0 0 8px;padding:7px 9px;border-left:3px solid var(--brand);background:var(--card);border-radius:0 7px 7px 0;font-size:12.8px;line-height:1.65;white-space:pre-wrap;word-break:break-word;max-height:150px;overflow:auto}
+.note-memo{width:100%;min-height:42px;padding:6px 9px;font-size:12px;border:1px solid var(--line);background:var(--card);border-radius:8px;resize:vertical}
+.note-ops{display:flex;gap:10px;margin-top:7px}
+.note-ops button{border:0;background:transparent;color:var(--ink-3);font-size:11.5px;padding:2px 4px}
+.note-ops button:hover{color:var(--brand)}
+.note-ops button.del:hover{color:var(--red)}
+.notes-tip{flex:none;padding:9px 13px;border-top:1px solid var(--line-soft);color:var(--ink-3);font-size:11px;line-height:1.55}
+
+/* ---------- 划词高亮：持久标注 + 荧光笔配色 ---------- */
+.layout ::selection{background:var(--sel-bg);color:var(--ink)}
+mark.hl-mark{background:var(--hl-yellow);border-bottom:2px solid var(--hl-line-yellow);color:inherit;border-radius:3px;padding:0 1px;box-decoration-break:clone;-webkit-box-decoration-break:clone;cursor:pointer}
+mark.hl-mark.green{background:var(--hl-green);border-bottom-color:var(--hl-line-green)}
+mark.hl-mark.blue{background:var(--hl-blue);border-bottom-color:var(--hl-line-blue)}
+mark.hl-mark.pink{background:var(--hl-pink);border-bottom-color:var(--hl-line-pink)}
+mark.hl-mark.hl-flash{outline:2px solid var(--brand);outline-offset:2px}
+body[data-hl-off="1"] mark.hl-mark{background:transparent;border-bottom:0;padding:0}
+.hl-swatches{display:inline-flex;align-items:center;gap:4px;padding-left:6px;border-left:1px solid var(--line)}
+.hl-swatches button{width:16px;height:16px;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--hl-yellow);vertical-align:middle}
+.hl-swatches button.green{background:var(--hl-green)} .hl-swatches button.blue{background:var(--hl-blue)} .hl-swatches button.pink{background:var(--hl-pink)}
+.hl-swatches button:hover{transform:scale(1.18)}
+.hl-swatches button.on{outline:2px solid var(--brand);outline-offset:1px}
+.sel-bubble .btn.sm{padding:4px 9px;font-size:11.5px}
+.hl-bubble .icon-btn{font-size:11.5px;padding:3px 7px}
+.hl-dot{width:9px;height:9px;border-radius:50%;display:inline-block;background:var(--hl-yellow);border:1px solid var(--hl-line-yellow);cursor:pointer;vertical-align:middle}
+.hl-dot.green{background:var(--hl-green);border-color:var(--hl-line-green)} .hl-dot.blue{background:var(--hl-blue);border-color:var(--hl-line-blue)} .hl-dot.pink{background:var(--hl-pink);border-color:var(--hl-line-pink)}
+.hl-tools{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:11.5px;color:var(--ink-3)}
+.hl-tools label{display:inline-flex;align-items:center;gap:5px;cursor:pointer}
+.hl-tools button{border:0;background:transparent;color:var(--ink-3);font-size:11.5px;padding:2px 4px}
+.hl-tools button:hover{color:var(--red)}
+
 /* ---------- 浮窗：术语 / 随堂对话 ---------- */
 .float-pop{position:fixed;left:22px;top:74px;z-index:55;width:min(440px,calc(100vw - 28px));max-height:min(72vh,660px);background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 24px 60px rgba(0,0,0,.22);display:flex;flex-direction:column;overflow:hidden}
 .float-pop[hidden]{display:none!important}
@@ -273,6 +344,7 @@ textarea{resize:vertical;min-height:88px;line-height:1.6}
       <button class="icon-btn" id="btnDictate" title="语音作答：把说的话填进答案框" aria-label="语音作答">🎤</button>
       <button class="icon-btn" id="btnGlossary" title="术语对照表：贴着按钮弹出，可拖动" aria-expanded="false" aria-controls="glossaryPop">📖 术语</button>
       <button class="icon-btn" id="btnChat" title="就当前关卡和题目问 AI 教练（可拖动）" aria-expanded="false" aria-controls="chatPop">💬 问教练</button>
+      <button class="icon-btn" id="btnNotes" title="划选页面文字，快速记进侧边笔记区" aria-expanded="false" aria-controls="notesDrawer">📝 笔记 <span class="float-badge" id="notesBadge" hidden>0</span></button>
       <button class="icon-btn" id="btnSettings">⚙ 教练设置</button>
       <button class="icon-btn" id="btnTheme">◐ 深浅色</button>
       <button class="icon-btn" id="btnHistory">历史主题</button>
@@ -351,6 +423,62 @@ textarea{resize:vertical;min-height:88px;line-height:1.6}
   闯关学习台 · 把「我想学 X」变成一条不用自己设计的学习路线。引擎与内容分离：任何学科都能装进来。<br>
   教练设置里接上自己的模型就能出题；不接也能用自练模式和示例包完整跑一遍。
 </div>
+
+<!-- 划词笔记：选中文字时贴着选区弹出的小气泡 -->
+<div class="sel-bubble" id="selBubble" hidden>
+  <span class="sb-count" id="selCount">选中 0 字</span>
+  <button class="btn primary sm" id="selAdd" title="收进侧边笔记区，同时把原文高亮（快捷键 Alt+N）">📝 记到笔记</button>
+  <button class="btn ghost sm" id="selHighlight" title="只高亮原文、不记笔记（快捷键 Alt+H）">🖍 高亮</button>
+  <span class="hl-swatches" id="hlPick" title="点色块直接换色高亮">
+    <button type="button" class="yellow on" data-color="yellow" title="黄色荧光笔"></button>
+    <button type="button" class="green" data-color="green" title="绿色荧光笔"></button>
+    <button type="button" class="blue" data-color="blue" title="蓝色荧光笔"></button>
+    <button type="button" class="pink" data-color="pink" title="粉色荧光笔"></button>
+  </span>
+  <button class="icon-btn" id="selClose" title="关闭" aria-label="关闭记笔记气泡">×</button>
+</div>
+<div class="sel-bubble hl-bubble" id="hlBubble" hidden>
+  <span class="sb-count">已高亮</span>
+  <span class="hl-swatches" id="hlRecolor" title="换一个颜色">
+    <button type="button" class="yellow" data-color="yellow" title="黄"></button>
+    <button type="button" class="green" data-color="green" title="绿"></button>
+    <button type="button" class="blue" data-color="blue" title="蓝"></button>
+    <button type="button" class="pink" data-color="pink" title="粉"></button>
+  </span>
+  <button class="icon-btn" id="hlGotoNote" title="打开对应笔记">📝 看笔记</button>
+  <button class="icon-btn" id="hlRemove" title="去掉这段高亮">取消高亮</button>
+  <button class="icon-btn" id="hlClose" title="关闭">×</button>
+</div>
+
+<!-- 侧边笔记区：常驻在 body 层级，不会被 render() 重建 -->
+<div class="notes-scrim" id="notesScrim" hidden></div>
+<button class="notes-rail" id="notesRail" title="打开侧边笔记区" aria-label="打开侧边笔记区">📝 笔记<span class="nb" id="notesRailCount" hidden>0</span></button>
+<aside class="notes-drawer" id="notesDrawer" aria-label="侧边笔记区" aria-hidden="true">
+  <div class="notes-head">
+    <b>📝 划线笔记</b><span class="nc" id="notesCount">0 条</span>
+    <span class="spacer"></span>
+    <button class="icon-btn" id="btnNotesClose" title="收起笔记区" aria-label="收起笔记区">›</button>
+  </div>
+  <div class="notes-tools">
+    <input type="text" id="notesSearch" placeholder="搜原文 / 批注 / 关卡">
+    <div class="seg" id="notesScope">
+      <button type="button" class="on" data-scope="current">当前主题</button>
+      <button type="button" data-scope="all">全部</button>
+    </div>
+    <div class="btn-row">
+      <button class="btn ghost sm" id="btnNotesExport">导出 Markdown</button>
+      <button class="btn ghost sm" id="btnNotesCopyAll">复制全部</button>
+      <button class="btn ghost sm" id="btnNotesClear">清空</button>
+    </div>
+    <div class="hl-tools">
+      <label><input type="checkbox" id="hlShow" checked> 显示高亮</label>
+      <span id="hlStat">0 处</span>
+      <button type="button" id="btnHlClear">清除全部高亮</button>
+    </div>
+  </div>
+  <div class="notes-list" id="notesList"></div>
+  <div class="notes-tip">划选文字 → 「🖍 高亮」只标记原文，「📝 记到笔记」标记并收进这里（Alt+H / Alt+N）。高亮会跟着页面重画、刷新、换主题一直保留；点正文里的高亮可换色、取消或跳到笔记。笔记与高亮只存在这台设备，随时可导出。</div>
+</aside>
 
 <!-- 设置弹窗 -->
 <div class="mask" id="maskSettings">
@@ -1170,6 +1298,8 @@ function render(){
   renderProgress(); renderMap(); renderReview(); renderGlossary(); renderMastery(); renderSpark(); renderRhythm(); renderMain();
   renderChat();
   updateVoiceButtons(); maybeAutoSpeak();
+  syncNotesFromRender();
+  replayHighlights();     // 主舞台被全量重画后，把持久高亮重新贴回原文
   save();
 }
 function progressText(){
@@ -2530,6 +2660,526 @@ document.querySelectorAll('.mask').forEach(m=>m.addEventListener('click',e=>{ if
 document.addEventListener('input',e=>{ if(e.target.id==='answerInput') S._draft=e.target.value; });
 if(localStorage.getItem(LS+'-theme')==='dark') document.body.setAttribute('data-theme','dark');
 if(ttsOK() && window.speechSynthesis.addEventListener) window.speechSynthesis.addEventListener('voiceschanged', updateVoiceButtons);
+
+/* ================= 划词笔记 =================
+   选中文字 → 贴着选区弹「记到笔记」→ 原文 + 出处收进右侧抽屉。
+   笔记独立存档，不进 S（不会被导出学习记录 / 历史快照 / 清空重来带走），
+   DOM 也在 #maincol 之外，render() 全量重建时不受影响。 */
+const NOTE_KEY = LS + '-notes';
+const NOTE_OPEN_KEY = LS + '-notes-open';
+const NOTE_MAX = 500;
+let notesAll = loadNotes();
+let notesScope = 'current';
+let notesQuery = '';
+let notesFlashId = null;
+let selPending = null;
+let selTimer = null;
+
+function loadNotes(){
+  try{
+    const a=JSON.parse(localStorage.getItem(NOTE_KEY)||'[]');
+    return Array.isArray(a) ? a.filter(x=>x && typeof x.text==='string').slice(0,NOTE_MAX) : [];
+  }catch(e){ return []; }
+}
+function saveNotes(){
+  try{ localStorage.setItem(NOTE_KEY, JSON.stringify(notesAll)); return true; }
+  catch(e){ toast('笔记写不进本地存储（无痕模式或空间满），记得先导出备份'); return false; }
+}
+function findNote(id){ return notesAll.find(n=>n.id===id) || null; }
+function noteContext(){
+  const lv=(S.levels||[])[S.cur]||null;
+  const q=(typeof curQ==='function')?curQ():null;
+  const pn=(typeof PHASE_NAME!=='undefined')?PHASE_NAME:{};
+  return {
+    topic:S.topic||'（还没选主题）',
+    levelId:lv?(lv.id||''):'', levelTitle:lv?(lv.title||''):'',
+    phase:pn[S.phase]||S.phase||'',
+    qIndex:(typeof S.qIndex==='number'?S.qIndex:0),
+    qStem:q?String(q.stem||'').slice(0,90):''
+  };
+}
+function updateNotesBadge(count){
+  const n=notesAll.length, shown=(typeof count==='number'?count:n);
+  const b=$('#notesBadge'), r=$('#notesRailCount');
+  if(b){ b.hidden=!n; b.textContent=n>99?'99+':String(n); }
+  if(r){ r.hidden=!n; r.textContent=n>99?'99+':String(n); }
+  const c=$('#notesCount'); if(c) c.textContent=(typeof count==='number'&&count!==n)?('显示 '+count+' / 共 '+n+' 条'):(n+' 条');
+}
+function syncNotesTop(){
+  const h=(typeof floatTopMin==='function')?floatTopMin():64;
+  document.documentElement.style.setProperty('--notes-top', h+'px');
+}
+function syncScopeButtons(){
+  document.querySelectorAll('#notesScope button').forEach(b=>b.classList.toggle('on', b.dataset.scope===notesScope));
+}
+function setNotesOpen(on){
+  document.body.setAttribute('data-notes-open', on?'1':'0');
+  const d=$('#notesDrawer'); if(d) d.setAttribute('aria-hidden', on?'false':'true');
+  const sc=$('#notesScrim'); if(sc) sc.hidden=!on;
+  const btn=$('#btnNotes'); if(btn){ btn.classList.toggle('on',on); btn.setAttribute('aria-expanded',on?'true':'false'); }
+  syncNotesTop();
+  try{ localStorage.setItem(NOTE_OPEN_KEY, on?'1':'0'); }catch(e){}
+  if(on) renderNotes(); else updateNotesBadge();
+}
+function toggleNotes(){ setNotesOpen(document.body.getAttribute('data-notes-open')!=='1'); }
+function syncNotesFromRender(){
+  syncNotesTop();
+  const list=$('#notesList');
+  if(document.body.getAttribute('data-notes-open')==='1' && !(list && list.contains(document.activeElement))) renderNotes();
+  else updateNotesBadge();
+}
+function renderNotes(){
+  const box=$('#notesList'); if(!box) return;
+  const q=(notesQuery||'').trim().toLowerCase();
+  const curTopic=S.topic||'（还没选主题）';
+  let list=notesAll.filter(n=>notesScope==='all'||n.topic===curTopic);
+  if(q) list=list.filter(n=>[n.text,n.memo,n.topic,n.levelTitle,n.levelId,n.qStem].some(x=>String(x||'').toLowerCase().indexOf(q)>=0));
+  updateNotesBadge(list.length);
+  if(!list.length){
+    box.innerHTML='<div class="empty">'+(notesAll.length?'这里没有匹配的笔记；切到「全部」或清空搜索再看看。':'还没有笔记。在页面里划选一段文字，点弹出的「📝 记到笔记」就能收进来。')+'</div>';
+    return;
+  }
+  box.innerHTML=list.map(n=>{
+    const loc=(n.levelId?esc(n.levelId)+(n.levelTitle?' · '+esc(n.levelTitle):''):'');
+    const meta=[loc, n.phase?esc(n.phase):'', n.qStem?('第 '+(Number(n.qIndex||0)+1)+' 题'):''].filter(Boolean);
+    const hl=hlAll.find(x=>x.noteId===n.id);
+    return '<div class="note-item'+(notesFlashId===n.id?' flash':'')+'" data-id="'+esc(n.id)+'">'+
+      '<div class="note-meta"><span>'+esc(String(n.createdAt||'').slice(0,16).replace('T',' '))+'</span>'+
+        (hl?'<span class="hl-dot '+esc(hl.color)+'" data-hl="'+esc(hl.id)+'" title="点一下定位到正文里的高亮"></span>':'')+
+        (notesScope==='all'?'<span class="pill">'+esc(n.topic||'')+'</span>':'')+
+        meta.map(m=>'<span class="pill">'+m+'</span>').join('')+'</div>'+
+      '<blockquote class="note-quote">'+esc(n.text)+'</blockquote>'+
+      '<textarea class="note-memo" data-id="'+esc(n.id)+'" placeholder="补一句自己的理解（自动保存）">'+esc(n.memo||'')+'</textarea>'+
+      '<div class="note-ops">'+
+        '<button type="button" data-act="copy" data-id="'+esc(n.id)+'">复制原文</button>'+
+        '<button type="button" class="del" data-act="del" data-id="'+esc(n.id)+'">删除</button>'+
+      '</div></div>';
+  }).join('');
+}
+function setNoteMemo(id,v){ const n=findNote(id); if(n){ n.memo=v; saveNotes(); } }
+function delNote(id){
+  const i=notesAll.findIndex(n=>n.id===id); if(i<0) return;
+  if(!confirm('删掉这条笔记？')) return;
+  notesAll.splice(i,1); saveNotes(); renderNotes(); toast('已删除');
+}
+function copyText(t,msg){
+  const done=()=>toast(msg||'已复制');
+  const fallback=()=>{
+    const ta=document.createElement('textarea'); ta.value=t; ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); done(); }catch(e){ toast('复制失败，请手动选中'); }
+    ta.remove();
+  };
+  if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done).catch(fallback);
+  else fallback();
+}
+function notesMarkdown(){
+  const by={};
+  notesAll.forEach(n=>{ const k=n.topic||'（未分类）'; (by[k]=by[k]||[]).push(n); });
+  let out='# 划线笔记\n\n导出时间：'+new Date().toLocaleString()+' ｜ 共 '+notesAll.length+' 条\n';
+  Object.keys(by).forEach(topic=>{
+    out+='\n## '+topic+'\n';
+    by[topic].forEach(n=>{
+      const where=[n.levelId,n.levelTitle,n.phase].filter(Boolean).join(' · ');
+      out+='\n- **'+(where||'页面')+'** · '+String(n.createdAt||'').slice(0,16).replace('T',' ')+'\n';
+      out+='  > '+String(n.text).replace(/\n/g,'\n  > ')+'\n';
+      if(n.memo) out+='  - 我的批注：'+String(n.memo).replace(/\n/g,' ')+'\n';
+    });
+  });
+  return out;
+}
+function exportNotesMd(){ download('划线笔记-'+today()+'.md', notesMarkdown(), 'text/markdown;charset=utf-8'); toast('笔记已导出 Markdown'); }
+function copyAllNotes(){ if(!notesAll.length){ toast('还没有笔记'); return; } copyText(notesMarkdown(),'已复制全部 '+notesAll.length+' 条笔记'); }
+function clearAllNotes(){
+  if(!notesAll.length){ toast('还没有笔记'); return; }
+  if(!confirm('清空全部 '+notesAll.length+' 条笔记？不可撤销，建议先导出。')) return;
+  notesAll=[]; saveNotes(); renderNotes(); toast('笔记已清空');
+}
+
+/* ================= 划词高亮 =================
+   只存「原文 + 前后文锚点 + 第几次出现」，不存 DOM 节点。
+   render() 每次把主舞台 innerHTML 全量重画，所以高亮在重画后按锚点重放：
+   刷新、换主题、答下一题、多标签都能还原；锚点不在当前页的（换了关卡）
+   安静跳过，等回到那一页自然又出现。 */
+const HL_KEY = LS + '-highlights';
+const HL_SHOW_KEY = LS + '-hl-show';
+const HL_COLOR_KEY = LS + '-hl-color';
+const HL_MAX = 300, HL_CTX = 40;
+const HL_COLORS = ['yellow','green','blue','pink'];
+let hlAll = loadHighlights();
+let hlColor = 'yellow', hlShow = true, hlActiveId = null;
+try{
+  hlColor = localStorage.getItem(HL_COLOR_KEY) || 'yellow';
+  hlShow = localStorage.getItem(HL_SHOW_KEY) !== '0';
+}catch(e){}
+if(HL_COLORS.indexOf(hlColor)<0) hlColor='yellow';
+
+function loadHighlights(){
+  try{
+    const a=JSON.parse(localStorage.getItem(HL_KEY)||'[]');
+    return Array.isArray(a) ? a.filter(x=>x && typeof x.text==='string' && x.text).slice(0,HL_MAX) : [];
+  }catch(e){ return []; }
+}
+function saveHighlights(){
+  try{ localStorage.setItem(HL_KEY, JSON.stringify(hlAll)); return true; }
+  catch(e){ toast('高亮写不进本地存储，记得先导出笔记备份'); return false; }
+}
+function occurrencesOf(hay,needle){
+  const out=[]; if(!needle) return out;
+  let i=0, guard=0;
+  while((i=hay.indexOf(needle,i))>=0 && guard++<500){ out.push(i); i+=Math.max(1,needle.length); }
+  return out;
+}
+function tailMatch(got,want){
+  const n=Math.min(got.length,want.length,12);
+  return n>=4 && got.slice(-n)===want.slice(-n);
+}
+function headMatch(got,want){
+  const n=Math.min(got.length,want.length,12);
+  return n>=4 && got.slice(0,n)===want.slice(0,n);
+}
+/* 把 .layout 里的文本节点拼成一条扁平文本，同时记住每段属于哪个节点、是否已被高亮占住 */
+function hlFlat(root){
+  /* 文本流必须和 Range.toString() 完全一致（否则跨节点选区的锚点会对不上），
+     所以所有文本节点都收进来；只是某些位置不适合插 <mark>，用 noWrap 标出来。 */
+  const segs=[]; let text='';
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null);
+  let n;
+  while((n=w.nextNode())){
+    const s=n.nodeValue||'', p=n.parentElement;
+    const locked=!!(p && p.closest('mark.hl-mark'));
+    const noWrap=locked || !!(p && p.closest('script,style,textarea,svg,.sel-bubble,.notes-drawer'));
+    segs.push({node:n,start:text.length,len:s.length,locked,noWrap});
+    text+=s;
+  }
+  return {text,segs,root};
+}
+/* 先用「前文 + 原文 + 后文」精确定位；页面文字略有变化时按相似度退化匹配 */
+function hlSpan(flat,h){
+  const raw=h.text, pre=h.prefix||'', suf=h.suffix||'';
+  const cands=occurrencesOf(flat.text,raw);
+  if(!cands.length) return null;
+  let best=-1;
+  const scored=cands.map(i=>{
+    let sc=0;
+    const bp=flat.text.slice(Math.max(0,i-pre.length),i);
+    const as=flat.text.slice(i+raw.length,i+raw.length+suf.length);
+    if(pre){ if(bp===pre) sc+=2; else if(tailMatch(bp,pre)) sc+=1; }
+    if(suf){ if(as===suf) sc+=2; else if(headMatch(as,suf)) sc+=1; }
+    if(sc>best) best=sc;
+    return {i,sc};
+  });
+  const good=scored.filter(x=>x.sc===best);
+  const pick=good[Math.min(Number(h.nth)||0,good.length-1)] || good[0];
+  return pick ? [pick.i, pick.i+raw.length] : null;
+}
+/* 倒序切分文本节点：先切尾再切头，前面的节点引用才不会失效 */
+function hlWrap(flat,a,b,h){
+  const parts=flat.segs.filter(s=>!s.noWrap && s.start<b && s.start+s.len>a).slice().reverse();
+  let made=0;
+  parts.forEach(s=>{
+    const x=Math.max(a,s.start)-s.start, y=Math.min(b,s.start+s.len)-s.start;
+    if(y<=x) return;
+    let node=s.node;
+    try{
+      if(y<s.len) node.splitText(y);
+      if(x>0) node=node.splitText(x);
+      const m=document.createElement('mark');
+      m.className='hl-mark '+h.color; m.dataset.hlId=h.id;
+      m.title='点这里换色 / 取消高亮 / 看对应笔记';
+      node.parentNode.insertBefore(m,node); m.appendChild(node); made++;
+    }catch(e){}
+  });
+  return made;
+}
+function hlUnwrap(){
+  document.querySelectorAll('.layout mark.hl-mark').forEach(m=>{
+    const p=m.parentNode; if(!p) return;
+    while(m.firstChild) p.insertBefore(m.firstChild,m);
+    p.removeChild(m); p.normalize();
+  });
+}
+function replayHighlights(){
+  const root=document.querySelector('.layout'); if(!root) return;
+  hlUnwrap();
+  if(hlShow && hlAll.length) hlAll.forEach(h=>{
+    const flat=hlFlat(root), span=hlSpan(flat,h);
+    if(span) hlWrap(flat,span[0],span[1],h);
+  });
+  updateHlStat();
+}
+function hlAnchorFor(root,range,raw){
+  let before='', after='';
+  try{
+    const r1=document.createRange(); r1.selectNodeContents(root); r1.setEnd(range.startContainer,range.startOffset); before=r1.toString();
+    const r2=document.createRange(); r2.selectNodeContents(root); r2.setStart(range.endContainer,range.endOffset); after=r2.toString();
+  }catch(e){}
+  let txt=raw, prefix=before.slice(-HL_CTX), suffix=after.slice(0,HL_CTX);
+  if(txt.length>600){ txt=txt.slice(0,600); suffix=''; }
+  const nth=occurrencesOf(before,txt).length;
+  return {text:txt,prefix,suffix,nth};
+}
+function addHighlight(anchor,color,noteId){
+  if(!anchor || !anchor.text) return null;
+  const dup=hlAll.find(h=>h.text===anchor.text && h.prefix===anchor.prefix && h.suffix===anchor.suffix && h.nth===anchor.nth);
+  if(dup){
+    if(color) dup.color=color;
+    if(noteId) dup.noteId=noteId;
+    saveHighlights(); replayHighlights(); return dup;
+  }
+  const h=Object.assign({id:uid(),color:color||hlColor,noteId:noteId||'',createdAt:new Date().toISOString()},noteContext(),anchor);
+  hlAll.unshift(h);
+  if(hlAll.length>HL_MAX) hlAll.length=HL_MAX;
+  saveHighlights(); replayHighlights();
+  return h;
+}
+function delHighlight(id){
+  const i=hlAll.findIndex(h=>h.id===id); if(i<0) return;
+  hlAll.splice(i,1); saveHighlights(); replayHighlights(); refreshNotesForHl(); toast('已取消高亮');
+}
+function setHlColor(id,c){
+  const h=hlAll.find(x=>x.id===id); if(!h) return;
+  h.color=c; saveHighlights(); replayHighlights(); refreshNotesForHl();
+}
+function updateHlStat(){
+  const el=$('#hlStat'); if(el) el.textContent=hlAll.length+' 处高亮';
+  const cb=$('#hlShow'); if(cb) cb.checked=hlShow;
+  document.querySelectorAll('#hlPick button').forEach(b=>b.classList.toggle('on',b.dataset.color===hlColor));
+}
+function setHlShow(on){
+  hlShow=!!on;
+  document.body.setAttribute('data-hl-off',hlShow?'0':'1');
+  try{ localStorage.setItem(HL_SHOW_KEY,hlShow?'1':'0'); }catch(e){}
+  replayHighlights();
+}
+function setHlPick(c){
+  hlColor=c; try{ localStorage.setItem(HL_COLOR_KEY,c); }catch(e){}
+  updateHlStat();
+}
+function clearHighlights(){
+  if(!hlAll.length){ toast('还没有高亮'); return; }
+  if(!confirm('清除全部 '+hlAll.length+' 处高亮？笔记会保留，不可撤销。')) return;
+  hlAll=[]; saveHighlights(); replayHighlights(); refreshNotesForHl(); toast('高亮已清除，笔记还在');
+}
+function flashHl(id){
+  const m=Array.prototype.slice.call(document.querySelectorAll('mark.hl-mark')).find(x=>x.dataset.hlId===String(id));
+  if(!m){ toast('这段原文不在当前页面，回到当时的关卡就能看到'); return; }
+  m.scrollIntoView({block:'center',behavior:'smooth'});
+  m.classList.add('hl-flash'); setTimeout(()=>m.classList.remove('hl-flash'),1600);
+}
+function placeBubble(el,rect){
+  const w=el.offsetWidth||190, h=el.offsetHeight||36;
+  let left=rect.left+rect.width/2-w/2, top=rect.top-h-9;
+  if(top<8) top=rect.bottom+9;
+  left=Math.min(Math.max(8,left),Math.max(8,window.innerWidth-w-8));
+  top=Math.min(Math.max(8,top),Math.max(8,window.innerHeight-h-8));
+  el.style.left=left+'px'; el.style.top=top+'px';
+}
+function showHlBubble(mark){
+  const b=$('#hlBubble'); if(!b) return;
+  hideSelBubble();
+  hlActiveId=mark.dataset.hlId;
+  const h=hlAll.find(x=>x.id===hlActiveId);
+  b.hidden=false;
+  document.querySelectorAll('#hlRecolor button').forEach(x=>x.classList.toggle('on',!!h && x.dataset.color===h.color));
+  const g=$('#hlGotoNote'); if(g) g.textContent=(h&&h.noteId&&findNote(h.noteId))?'📝 看笔记':'📝 记成笔记';
+  placeBubble(b,mark.getBoundingClientRect());
+  updateHlStat();
+}
+function hideHlBubble(){ const b=$('#hlBubble'); if(b) b.hidden=true; hlActiveId=null; }
+function doHighlight(anchor,text){
+  const a=(anchor&&anchor.text)?anchor:{text:String(text||'').trim(),prefix:'',suffix:'',nth:0};
+  if(!a.text) return;
+  addHighlight(a,hlColor,'');
+  toast('已高亮（共 '+hlAll.length+' 处）');
+  try{ window.getSelection().removeAllRanges(); }catch(e){}
+  hideSelBubble();
+}
+function refreshNotesForHl(){
+  const list=$('#notesList');
+  if(document.body.getAttribute('data-notes-open')==='1' && !(list && list.contains(document.activeElement))) renderNotes();
+}
+
+/* ---------- 选区检测与气泡定位 ---------- */
+function nodeEl(n){ return n && n.nodeType===3 ? n.parentElement : n; }
+function selExcluded(n){
+  const el=nodeEl(n);
+  if(!el || typeof el.closest!=='function') return true;
+  return !!el.closest('input,textarea,select,[contenteditable=""],[contenteditable="true"],.sel-bubble,.notes-drawer,.notes-rail,.mask,.float-pop');
+}
+function selectionInfo(){
+  const sel=window.getSelection();
+  if(!sel || sel.isCollapsed || !sel.rangeCount) return null;
+  const text=String(sel.toString()||'').replace(/\s+/g,' ').trim();
+  if(!text) return null;
+  const range=sel.getRangeAt(0);
+  /* 高亮锚点必须用 Range.toString()：Selection.toString() 在跨元素时会额外插入换行，
+     跟按文本节点拼出来的扁平流对不上，跨段落划选就会定位失败。 */
+  const raw=String(range.toString()||'') || text;
+  if(selExcluded(range.startContainer) || selExcluded(range.endContainer)) return null;
+  const layout=document.querySelector('.layout');
+  if(!layout || !layout.contains(nodeEl(range.startContainer)) || !layout.contains(nodeEl(range.endContainer))) return null;
+  const rect=range.getBoundingClientRect();
+  if(!rect || (!rect.width && !rect.height)) return null;
+  return {
+    text:text.slice(0,600), raw:raw,
+    anchor:hlAnchorFor(layout,range,raw),
+    rect:{left:rect.left,top:rect.top,right:rect.right,bottom:rect.bottom,width:rect.width,height:rect.height}
+  };
+}
+function showSelBubble(info){
+  selPending=info;
+  const b=$('#selBubble'); if(!b) return;
+  hideHlBubble();
+  $('#selCount').textContent='选中 '+info.text.length+' 字';
+  b.hidden=false;
+  placeBubble(b,info.rect);
+}
+function hideSelBubble(){ const b=$('#selBubble'); if(b) b.hidden=true; selPending=null; }
+function onSelEnd(){
+  clearTimeout(selTimer);
+  selTimer=setTimeout(()=>{ const info=selectionInfo(); if(info) showSelBubble(info); else hideSelBubble(); },20);
+}
+function addNote(text,anchor){
+  const t=String(text||'').trim(); if(!t) return null;
+  const n=Object.assign({id:uid(),text:t,memo:'',createdAt:new Date().toISOString()},noteContext());
+  notesAll.unshift(n);
+  if(notesAll.length>NOTE_MAX) notesAll.length=NOTE_MAX;
+  saveNotes();
+  if(anchor && anchor.text) addHighlight(anchor,hlColor,n.id);   // 记笔记时同步把原文标亮
+  notesFlashId=n.id;
+  notesScope='current'; notesQuery='';
+  const si=$('#notesSearch'); if(si) si.value='';
+  syncScopeButtons();
+  setNotesOpen(true);
+  renderNotes();
+  const fresh=document.querySelector('.note-item.flash'); if(fresh) fresh.scrollIntoView({block:'nearest'});
+  toast('已记到侧边笔记并高亮原文（共 '+notesAll.length+' 条）');
+  try{ window.getSelection().removeAllRanges(); }catch(e){}
+  hideSelBubble();
+  clearTimeout(addNote._flashTimer);
+  addNote._flashTimer=setTimeout(()=>{ if(notesFlashId===n.id){ notesFlashId=null; renderNotes(); } },2400);
+  return n;
+}
+
+/* ---------- 笔记事件绑定 ---------- */
+document.addEventListener('mouseup',e=>{
+  if(e.target && typeof e.target.closest==='function' && e.target.closest('.sel-bubble')) return;
+  onSelEnd();
+});
+document.addEventListener('mousedown',e=>{
+  const b=$('#selBubble'); if(!b || b.hidden) return;
+  if(e.target && typeof e.target.closest==='function' && (e.target.closest('.sel-bubble')||e.target.closest('.notes-drawer'))) return;
+  hideSelBubble();
+});
+document.addEventListener('keyup',e=>{
+  if(e.key==='Shift' || (e.key && e.key.indexOf('Arrow')===0) || (e.key==='a' && (e.ctrlKey||e.metaKey))) onSelEnd();
+});
+document.addEventListener('touchend',()=>setTimeout(onSelEnd,80),{passive:true});
+document.addEventListener('scroll',()=>{ const b=$('#selBubble'); if(b && !b.hidden) hideSelBubble(); },true);
+window.addEventListener('resize',()=>{ hideSelBubble(); syncNotesTop(); });
+const selBubbleEl=$('#selBubble');
+if(selBubbleEl) selBubbleEl.addEventListener('mousedown',e=>e.preventDefault());   // 保住选区不被点没
+$('#selAdd').onclick=()=>{ if(selPending) addNote(selPending.text,selPending.anchor); };
+$('#selHighlight').onclick=()=>{ if(selPending) doHighlight(selPending.anchor,selPending.text); };
+$('#hlPick').addEventListener('click',e=>{
+  const b=e.target.closest&&e.target.closest('button[data-color]'); if(!b||!selPending) return;
+  setHlPick(b.dataset.color); doHighlight(selPending.anchor,selPending.text);
+});
+const hlBubbleEl=$('#hlBubble');
+if(hlBubbleEl) hlBubbleEl.addEventListener('mousedown',e=>e.preventDefault());
+$('#hlRecolor').addEventListener('click',e=>{
+  const b=e.target.closest&&e.target.closest('button[data-color]'); if(!b||!hlActiveId) return;
+  setHlColor(hlActiveId,b.dataset.color); hideHlBubble();
+});
+$('#hlRemove').onclick=()=>{ const id=hlActiveId; hideHlBubble(); if(id) delHighlight(id); };
+$('#hlClose').onclick=hideHlBubble;
+$('#hlGotoNote').onclick=()=>{
+  const id=hlActiveId, h=hlAll.find(x=>x.id===id); hideHlBubble();
+  if(!h) return;
+  if(h.noteId && findNote(h.noteId)){
+    notesScope='all'; notesQuery='';
+    const si=$('#notesSearch'); if(si) si.value='';
+    syncScopeButtons(); setNotesOpen(true);
+    notesFlashId=h.noteId; renderNotes();
+    const el=document.querySelector('.note-item.flash'); if(el) el.scrollIntoView({block:'center'});
+    setTimeout(()=>{ notesFlashId=null; renderNotes(); },2400);
+  }else{
+    const n=addNote(h.text);      // 不传 anchor：原文已经亮着，别重复添加
+    if(n){ h.noteId=n.id; saveHighlights(); renderNotes(); }
+  }
+};
+$('#selClose').onclick=()=>{ hideSelBubble(); try{ window.getSelection().removeAllRanges(); }catch(e){} };
+$('#btnNotes').onclick=toggleNotes;
+$('#notesRail').onclick=()=>setNotesOpen(true);
+$('#btnNotesClose').onclick=()=>setNotesOpen(false);
+$('#notesScrim').onclick=()=>setNotesOpen(false);
+$('#notesSearch').addEventListener('input',e=>{ notesQuery=e.target.value; renderNotes(); });
+$('#notesScope').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-scope]'); if(!b) return;
+  notesScope=b.dataset.scope; syncScopeButtons(); renderNotes();
+});
+$('#notesList').addEventListener('input',e=>{
+  if(e.target.classList && e.target.classList.contains('note-memo')) setNoteMemo(e.target.dataset.id,e.target.value);
+});
+$('#notesList').addEventListener('click',e=>{
+  const dot=e.target.closest&&e.target.closest('[data-hl]');
+  if(dot){ flashHl(dot.dataset.hl); return; }
+  const b=e.target.closest('button[data-act]'); if(!b) return;
+  const n=findNote(b.dataset.id); if(!n) return;
+  if(b.dataset.act==='copy') copyText(n.text,'原文已复制');
+  else if(b.dataset.act==='del') delNote(n.id);
+});
+$('#btnNotesExport').onclick=exportNotesMd;
+$('#btnNotesCopyAll').onclick=copyAllNotes;
+$('#btnNotesClear').onclick=clearAllNotes;
+$('#hlShow').addEventListener('change',e=>setHlShow(e.target.checked));
+$('#btnHlClear').onclick=clearHighlights;
+/* 点正文里的高亮 → 换色 / 取消 / 跳笔记；交互控件内的高亮不拦截原有点击 */
+document.addEventListener('click',e=>{
+  if(e.target && e.target.closest && e.target.closest('.sel-bubble')) return;
+  const m=e.target && e.target.closest && e.target.closest('mark.hl-mark');
+  if(!m){ hideHlBubble(); return; }
+  const layout=document.querySelector('.layout');
+  if(!layout || !layout.contains(m)){ hideHlBubble(); return; }
+  if(m.closest('button,.option,.qchip,a,label,input,textarea')){ hideHlBubble(); return; }
+  e.preventDefault(); e.stopPropagation(); showHlBubble(m);
+});
+document.addEventListener('mousedown',e=>{
+  const b=$('#hlBubble'); if(!b || b.hidden) return;
+  if(e.target && e.target.closest && e.target.closest('.sel-bubble')) return;
+  hideHlBubble();
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){ hideSelBubble(); hideHlBubble(); return; }
+  if(e.altKey && (e.key==='n'||e.key==='N')){
+    const info=selectionInfo(); if(info){ e.preventDefault(); addNote(info.text,info.anchor); }
+  }
+  if(e.altKey && (e.key==='h'||e.key==='H')){
+    const info=selectionInfo(); if(info){ e.preventDefault(); doHighlight(info.anchor,info.text); }
+  }
+});
+window.addEventListener('storage',e=>{
+  if(e.key===NOTE_KEY){
+    notesAll=loadNotes();
+    const list=$('#notesList');
+    if(document.body.getAttribute('data-notes-open')==='1' && !(list && list.contains(document.activeElement))) renderNotes();
+    else updateNotesBadge();
+  }else if(e.key===HL_KEY){
+    hlAll=loadHighlights(); replayHighlights(); refreshNotesForHl();
+  }else if(e.key===HL_SHOW_KEY){
+    hlShow=e.newValue!=='0';
+    document.body.setAttribute('data-hl-off',hlShow?'0':'1');
+    replayHighlights();
+  }else if(e.key===HL_COLOR_KEY){
+    const c=e.newValue; if(HL_COLORS.indexOf(c)>=0){ hlColor=c; updateHlStat(); }
+  }
+});
+document.body.setAttribute('data-hl-off',hlShow?'0':'1');
+syncScopeButtons(); syncNotesTop(); updateHlStat();
+let notesStartOpen=false;
+try{ notesStartOpen=localStorage.getItem(NOTE_OPEN_KEY)==='1'; }catch(e){}
+setNotesOpen(notesStartOpen);
 
 /* 恢复时：若在答题中，重新生成打包数据 */
 if(S.view==='learn' && !S.packs[S.levels[S.cur] && S.levels[S.cur].id] && S.engine!=='ai') ensurePack().then(render);
