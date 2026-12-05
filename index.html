@@ -410,25 +410,72 @@ body[data-hl-off="1"] mark.hl-mark{background:transparent;border-bottom:0;paddin
 @media(min-width:761px) and (max-width:1180px){
   .top-actions .t-lbl{display:inline}
 }
+
+/* ================= 布局减法：默认只有主舞台 ================= */
+.layout{max-width:920px;margin:0 auto;padding:20px;display:block}
+.notes-rail{display:none!important}
+.panel-scrim{position:fixed;inset:var(--notes-top,64px) 0 0 0;z-index:37;background:rgba(20,40,45,.18)}
+.panel-scrim[hidden]{display:none!important}
+.panel{position:fixed;right:0;top:var(--notes-top,64px);bottom:0;z-index:38;width:min(380px,94vw);background:var(--bg);
+  border-left:1px solid var(--line);box-shadow:-14px 0 40px rgba(20,40,45,.12);display:flex;flex-direction:column;
+  transform:translateX(101%);transition:transform .22s ease;visibility:hidden}
+.panel.open{transform:none;visibility:visible}
+.panel-head{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line);background:var(--card);position:relative}
+.panel-head b{font-size:14px}
+.panel-head .spacer{flex:1}
+.panel-body{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:14px}
+.panel-body .card{padding:14px}
+
+/* ================= 账号菜单（顶栏头像点开） ================= */
+.acct-btn{display:flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--card);border-radius:999px;
+  padding:4px 11px 4px 4px;font-size:12.5px;color:var(--ink-2);cursor:pointer;transition:.15s;flex:none}
+.acct-btn:hover{border-color:var(--brand);color:var(--brand)}
+.acct-ava{width:26px;height:26px;border-radius:50%;background:var(--brand-soft);color:var(--brand-ink);
+  display:grid;place-items:center;font-size:13px;font-weight:700;flex:none}
+.acct-ava.big{width:40px;height:40px;font-size:15px}
+.acct-btn.logged .acct-ava{background:var(--brand);color:#fff}
+.acct-menu{position:fixed;z-index:60;right:16px;top:calc(var(--notes-top,64px) + 4px);width:min(304px,92vw);
+  background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 44px rgba(20,40,45,.18);
+  padding:8px;max-height:calc(100vh - 92px);overflow:auto}
+.acct-menu[hidden]{display:none!important}
+.acct-head{display:flex;align-items:center;gap:10px;padding:8px 8px 10px}
+.acct-id{min-width:0}
+.acct-id b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acct-id span{display:block;font-size:11.5px;color:var(--ink-3);line-height:1.5}
+.acct-item{display:flex;align-items:center;gap:9px;width:100%;border:0;background:transparent;border-radius:9px;
+  padding:9px 10px;font-size:13.5px;color:var(--ink);cursor:pointer;text-align:left;transition:.12s}
+.acct-item:hover{background:var(--brand-soft);color:var(--brand-ink)}
+.acct-item .acct-hint{margin-left:auto;font-size:11.5px;color:var(--ink-3);white-space:nowrap}
+.acct-item.on{background:var(--brand-soft);color:var(--brand-ink)}
+.acct-item.rec{color:var(--red)}
+.acct-sep{height:1px;background:var(--line-soft);margin:6px 4px}
+
+/* 题目旁边的朗读 / 语音作答 */
+.quiz-voice{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+
+@media(max-width:760px){
+  .layout{padding:12px}
+  .panel{top:auto;left:0;right:0;bottom:0;width:auto;height:min(82vh,660px);border-left:0;border-top:1px solid var(--line);
+    border-radius:16px 16px 0 0;transform:translateY(101%);padding-bottom:env(safe-area-inset-bottom)}
+  .panel-head::before{content:"";position:absolute;left:50%;top:6px;width:38px;height:4px;margin-left:-19px;border-radius:2px;background:var(--line)}
+  .acct-menu{left:10px;right:10px;width:auto}
+  .acct-item{padding:12px 10px;font-size:14.5px;min-height:44px}
+}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
 
 <div class="topbar">
   <div class="topbar-in">
-    <div class="logo"><span class="mark" aria-hidden="true"><svg viewBox="0 0 512 512" width="26" height="26"><defs><linearGradient id="logoCatBg" x1="0.1" y1="0" x2="0.9" y2="1"><stop offset="0" stop-color="#3FBFA9"/><stop offset="1" stop-color="#93D6A6"/></linearGradient><mask id="logoCatCut"><rect width="512" height="512" fill="#fff"/><path d="M322 332 C356 386 400 404 448 376 L514 338" stroke="#000" stroke-width="70" stroke-linecap="round" fill="none"/></mask></defs><circle cx="256" cy="256" r="250" fill="url(#logoCatBg)" mask="url(#logoCatCut)"/><path d="M322 332 C356 386 400 404 448 376" stroke="#fff" stroke-width="46" stroke-linecap="round" fill="none"/><g transform="translate(240 250) scale(0.84) translate(-256 -300)"><g fill="#fff" stroke="#fff" stroke-width="32" stroke-linejoin="round"><path d="M116 252 L142 176 L228 218 Z"/><path d="M396 252 L370 176 L284 218 Z"/></g><path fill="#fff" stroke="#fff" stroke-width="14" stroke-linejoin="round" d="M96 308 C96 238 168 206 256 206 C344 206 416 238 416 308 C416 374 342 414 256 414 C170 414 96 374 96 308 Z"/><path fill="#F4A9A2" d="M150 228 L154 198 L188 216 Z"/><path fill="#F4A9A2" d="M362 228 L358 198 L324 216 Z"/><g fill="none" stroke="#2F9C8B" stroke-width="19" stroke-linecap="round"><path d="M168 302 Q198 272 228 302"/><path d="M284 302 Q314 272 344 302"/></g><path fill="#2F9C8B" stroke="#2F9C8B" stroke-width="13" stroke-linejoin="round" d="M236 340 L276 340 L256 370 Z"/></g></svg></span>闯关学习台</div>
+    <div class="logo"><span class="mark" aria-hidden="true"><svg viewBox="0 0 512 512" width="26" height="26"><defs><linearGradient id="logoCatBg" x1="0.1" y1="0" x2="0.9" y2="1"><stop offset="0" stop-color="#3FBFA9"/><stop offset="1" stop-color="#93D6A6"/></linearGradient><mask id="logoCatCut"><rect width="512" height="512" fill="#fff"/><path d="M316 346 C 366 398, 424 432, 490 404" stroke="#000" stroke-width="34" stroke-linecap="round" fill="none"/></mask><clipPath id="logoCatIn"><circle cx="256" cy="256" r="250"/></clipPath><clipPath id="logoCatOut"><path fill-rule="evenodd" d="M0 0H512V512H0Z M256 6 A250 250 0 1 0 256 506 A250 250 0 1 0 256 6Z"/></clipPath></defs><circle cx="256" cy="256" r="250" fill="url(#logoCatBg)" mask="url(#logoCatCut)"/><path d="M316 346 C 366 398, 424 432, 490 404" stroke="#fff" stroke-width="17" stroke-linecap="round" fill="none" clip-path="url(#logoCatIn)"/><path d="M316 346 C 366 398, 424 432, 490 404" stroke="#3FBFA9" stroke-width="17" stroke-linecap="round" fill="none" clip-path="url(#logoCatOut)"/><g transform="translate(240 250) scale(0.84) translate(-256 -300)"><g fill="#fff" stroke="#fff" stroke-width="32" stroke-linejoin="round"><path d="M116 252 L142 176 L228 218 Z"/><path d="M396 252 L370 176 L284 218 Z"/></g><path fill="#fff" stroke="#fff" stroke-width="14" stroke-linejoin="round" d="M96 308 C96 238 168 206 256 206 C344 206 416 238 416 308 C416 374 342 414 256 414 C170 414 96 374 96 308 Z"/><path fill="#F4A9A2" d="M150 228 L154 198 L188 216 Z"/><path fill="#F4A9A2" d="M362 228 L358 198 L324 216 Z"/><g fill="none" stroke="#2F9C8B" stroke-width="19" stroke-linecap="round"><path d="M168 302 Q198 272 228 302"/><path d="M284 302 Q314 272 344 302"/></g><path fill="#2F9C8B" stroke="#2F9C8B" stroke-width="13" stroke-linejoin="round" d="M236 340 L276 340 L256 370 Z"/></g></svg></span>闯关学习台</div>
     <div class="topic-chip" id="topicChip">未选择主题</div>
     <div class="progress-line clickable" id="progressLine" title="点开进度总览，可跳到任意一关" role="button">📍 进度：还没开局 ｜ 填一个想学的主题就能开始</div>
-    <div class="top-actions">
-      <button class="icon-btn" id="btnSpeak" title="朗读当前这一屏（再点一次停止）" aria-label="朗读">🔊</button>
-      <button class="icon-btn" id="btnDictate" title="语音作答：把说的话填进答案框" aria-label="语音作答">🎤</button>
-      <button class="icon-btn" id="btnGlossary" title="术语对照表：贴着按钮弹出，可拖动" aria-label="术语" aria-expanded="false" aria-controls="glossaryPop">📖 <span class="t-lbl">术语</span></button>
-      <button class="icon-btn" id="btnChat" title="就当前关卡和题目问 AI 教练（可拖动）" aria-label="问教练" aria-expanded="false" aria-controls="chatPop">💬 <span class="t-lbl">问教练</span></button>
-      <button class="icon-btn" id="btnNotes" title="划选页面文字，快速记进侧边笔记区" aria-label="笔记" aria-expanded="false" aria-controls="notesDrawer">📝 <span class="t-lbl">笔记</span> <span class="float-badge" id="notesBadge" hidden>0</span></button>
-      <button class="icon-btn" id="btnSettings" title="教练设置" aria-label="教练设置">⚙ <span class="t-lbl">教练设置</span></button>
-      <button class="icon-btn" id="btnTheme" title="深浅色切换" aria-label="深浅色切换">◐ <span class="t-lbl">深浅色</span></button>
-      <button class="icon-btn" id="btnHistory" title="历史主题" aria-label="历史主题">🕘 <span class="t-lbl">历史主题</span></button>
+        <div class="top-actions">
+      <button class="icon-btn" id="btnNotes" title="划选页面文字，快速记进侧边笔记区" aria-expanded="false" aria-controls="notesDrawer">📝 <span class="t-lbl">笔记</span> <span class="float-badge" id="notesBadge" hidden>0</span></button>
+      <button class="icon-btn" id="btnPanel" title="数据面板：关卡地图 / 到期复习 / 术语 / 掌握度 / 学习记录" aria-expanded="false" aria-controls="dataPanel">📊 <span class="t-lbl">数据</span></button>
       <button class="icon-btn" id="btnNew" title="开一个新主题" aria-label="新主题">＋ <span class="t-lbl">新主题</span></button>
+      <button class="acct-btn" id="btnAcct" aria-haspopup="menu" aria-expanded="false" aria-controls="acctMenu" title="账号、设置与更多"><span class="acct-ava" id="acctAva">👤</span><span class="t-lbl" id="acctLbl">登录</span></button>
     </div>
   </div>
   <!-- 生成进度条：挂在顶栏内部，随顶栏常驻，绝不覆盖题目页面 -->
@@ -441,9 +488,37 @@ body[data-hl-off="1"] mark.hl-mark{background:transparent;border-bottom:0;paddin
   </div>
 </div>
 
+<div class="acct-menu" id="acctMenu" hidden role="menu" aria-label="账号与设置">
+  <div class="acct-head">
+    <span class="acct-ava big" id="acctAvaBig">👤</span>
+    <div class="acct-id"><b id="acctName">未登录</b><span id="acctSub">登录后手机和电脑自动同步</span></div>
+  </div>
+  <button class="acct-item" id="acctLogin" role="menuitem">👤 登录 / 注册<span class="acct-hint">手机号 · 微信</span></button>
+  <button class="acct-item" id="btnCloud" role="menuitem">☁ 云同步<span class="acct-hint" id="acctSyncHint">未登录</span></button>
+  <button class="acct-item" id="btnSettings" role="menuitem">⚙ 教练设置</button>
+  <button class="acct-item" id="btnHistory" role="menuitem">🕘 历史主题</button>
+  <button class="acct-item" id="btnTheme" role="menuitem">◐ 深浅色<span class="acct-hint" id="acctThemeHint"></span></button>
+  <div class="acct-sep"></div>
+  <button class="acct-item" id="btnGlossary" role="menuitem" aria-expanded="false" aria-controls="glossaryPop">📖 术语对照表</button>
+  <button class="acct-item" id="btnChat" role="menuitem" aria-expanded="false" aria-controls="chatPop">💬 问教练</button>
+  <button class="acct-item" id="btnSpeak" role="menuitem"><span class="ai-ico">🔊</span> 朗读这一屏</button>
+  <button class="acct-item" id="btnDictate" role="menuitem"><span class="ai-ico">🎤</span> 语音作答</button>
+  <div class="acct-sep"></div>
+  <button class="acct-item" id="acctPanel" role="menuitem">📊 数据面板</button>
+  <button class="acct-item" id="acctOut" role="menuitem">↪ 退出登录</button>
+</div>
+
 <div class="layout">
-  <!-- 左：关卡地图 -->
-  <div class="leftcol">
+  <!-- 主舞台：默认只看这一块 -->
+  <div class="maincol" id="maincol"></div>
+</div>
+
+<!-- 数据面板：默认收起，点顶栏「📊 数据」或头像菜单里的「数据面板」拉开 -->
+<div class="panel-scrim" id="panelScrim" hidden></div>
+<aside class="panel" id="dataPanel" aria-label="数据面板" aria-hidden="true">
+  <div class="panel-head"><b>📊 数据面板</b><span class="spacer"></span>
+    <button class="icon-btn" id="btnPanelClose" title="收起数据面板" aria-label="收起数据面板">›</button></div>
+  <div class="panel-body">
     <div class="card">
       <h3><span class="dot"></span>关卡地图</h3>
       <div id="mapSvg"></div>
@@ -461,16 +536,6 @@ body[data-hl-off="1"] mark.hl-mark{background:transparent;border-bottom:0;paddin
       <div class="muted">答错的考点按 1 → 3 → 7 → 15 → 30 天顺延；讲解后才答对会退回到 1 天。</div>
     </div>
     <div class="card">
-      <h3><span class="dot"></span>术语对照表</h3>
-      <div id="glossaryBox"></div>
-    </div>  </div>
-
-  <!-- 中：主舞台 -->
-  <div class="maincol" id="maincol"></div>
-
-  <!-- 右：可视化数据 -->
-  <div class="rightcol">
-    <div class="card">
       <h3><span class="dot"></span>掌握度</h3>
       <div id="masteryBox"></div>
     </div>
@@ -478,6 +543,10 @@ body[data-hl-off="1"] mark.hl-mark{background:transparent;border-bottom:0;paddin
       <h3><span class="dot"></span>正确率曲线</h3>
       <svg class="spark" id="spark" viewBox="0 0 260 74" preserveAspectRatio="none"></svg>
       <div class="muted" id="sparkHint">每道题都记，答对的也记。</div>
+    </div>
+    <div class="card">
+      <h3><span class="dot"></span>术语对照表</h3>
+      <div id="glossaryBox"></div>
     </div>
     <div class="card">
       <h3><span class="dot"></span>节奏指令</h3>
@@ -497,7 +566,7 @@ body[data-hl-off="1"] mark.hl-mark{background:transparent;border-bottom:0;paddin
       <div class="muted">数据只存在这台设备的浏览器里，导出文件带进度总览，换设备可以导回去接着学。</div>
     </div>
   </div>
-</div>
+</aside>
 
 <div class="footer">
   闯关学习台 · 把「我想学 X」变成一条不用自己设计的学习路线。引擎与内容分离：任何学科都能装进来。<br>
@@ -617,8 +686,19 @@ body[data-hl-off="1"] mark.hl-mark{background:transparent;border-bottom:0;paddin
 <!-- 跨设备互通弹窗 -->
 <div class="mask" id="maskSync">
   <div class="modal">
-    <h2>📱↔💻 跨设备互通</h2>
-    <div class="sub">学习记录、笔记、高亮现在只存在这台设备的浏览器里。两台设备想对上：在一台导出快照，在另一台导入。<b>API Key 和 MCP Token 不会进快照</b>。</div>
+    <h2>☁ 云同步 · 多端互通</h2>
+    <div class="sub">登录后，学习进度、历史、笔记、高亮会在手机和电脑之间自动同步。<b>API Key 和 MCP Token 永远不上云</b>。</div>
+    <div style="border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:12px;background:var(--brand-soft)">
+      <div style="font-weight:700;font-size:13px;margin-bottom:6px">☁ 云同步（推荐）</div>
+      <div class="sub" id="cloudStatus" style="margin:0 0 8px;min-height:18px">正在检查登录状态…</div>
+      <div class="btn-row" style="margin-top:0">
+        <button class="btn primary" id="btnCloudLogin">登录 / 注册</button>
+        <button class="btn ghost" id="btnCloudSync">立即同步</button>
+        <button class="btn ghost" id="btnCloudOut">退出登录</button>
+      </div>
+      <div class="voice-set" style="margin:10px 0 0"><input type="checkbox" id="cloudAuto" checked><label for="cloudAuto">改动后自动同步</label></div>
+    </div>
+    <div class="muted" style="margin:-4px 0 10px">下面是手动快照，属于备用方式：没登录、或云同步出问题时用。</div>
     <div class="muted" id="syncLocalInfo" style="margin-bottom:10px"></div>
     <div style="font-weight:700;font-size:13px;margin-bottom:8px">① 这台设备导出</div>
     <div class="btn-row" style="margin-bottom:6px">
@@ -640,6 +720,27 @@ body[data-hl-off="1"] mark.hl-mark{background:transparent;border-bottom:0;paddin
       <b>合并导入</b>：两边的东西都留，同一条按修改时间取新的，你在一台删掉的不会在另一台复活。<br>
       <b>整包覆盖</b>：这台设备上快照里没有的笔记、高亮、历史会被丢掉，慎用。
     </div>
+  </div>
+</div>
+
+<!-- 云同步登录弹窗 -->
+<div class="mask" id="maskAuth">
+  <div class="modal">
+    <h2>☁ 登录后多端同步</h2>
+    <div class="sub">手机和电脑登录同一个账号，学习进度、笔记、高亮就自动对上。<b>API Key 不会上传</b>，只留在本机。</div>
+    <label class="field"><span>手机号</span><input type="tel" id="authPhone" placeholder="11 位手机号" autocomplete="tel"></label>
+    <div class="sub" id="authPhoneErr" style="min-height:16px;color:var(--red);margin:2px 0 6px"></div>
+    <label class="field"><span>短信验证码</span><input type="text" id="authCode" placeholder="收到后填这里" inputmode="numeric" autocomplete="one-time-code"></label>
+    <div class="btn-row">
+      <button class="btn ghost" id="btnAuthCode" type="button">获取验证码</button>
+      <button class="btn primary" id="btnAuthSubmit" type="button">登录 / 注册</button>
+    </div>
+    <div class="divider"></div>
+    <div class="btn-row" style="margin-top:0">
+      <button class="btn ghost" id="btnAuthWechat" type="button">微信登录</button>
+      <button class="btn ghost" type="button" onclick="closeModal('maskAuth')">取消</button>
+    </div>
+    <div class="sub" id="authMsg" style="margin-top:10px;min-height:18px"></div>
   </div>
 </div>
 
@@ -736,7 +837,19 @@ body[data-hl-off="1"] mark.hl-mark{background:transparent;border-bottom:0;paddin
 const LS = 'universal-learning-coach-v1';
 const CFG_KEY = LS + '-cfg';   // 配置单独存一份：刷新 / 换主题 / 清空学习数据 / 导入都动不到它
 const SAVEDAT_KEY = LS + '-savedat';   // 本机最近一次改动时间：跨设备合并时用来比新旧
-const TOMB_KEY = LS + '-tomb';         // 删除墓碑：记录「这条在什么时候被删了」，合并时不会把删掉的东西复活
+const TOMB_KEY = LS + '-tomb';
+const CLOUD_CFG = {
+  endpoint: 'https://learning-coach-32801.app.workbuddy.host',
+  oauthRelayBaseUrl: 'https://www.workbuddy.cn/v2/as/genie-baas/oauth',
+  publishableKey: 'wbpk_7Sf2vEtoEZNYi6bBd0a05C_S3fkoS0mTEd0zjMey57k0dHCLODqq4Pj'
+};
+const CLOUD_SDK = 'https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-cloud-sdk@dev/lib/index.global.js';
+const CLOUD_META_KEY = LS + '-cloud';
+let cloud = null, cloudUser = null, cloudBusy = false, cloudPulling = false, cloudPushTimer = null, pendingOtp = null;
+let cloudDirty = false;   // 本机有还没推上云的改动：这时拉回来绝不换掉当前主题
+let cloudMeta = (function(){ try{ return JSON.parse(localStorage.getItem(CLOUD_META_KEY)||'{}')||{}; }catch(e){ return {}; } })();
+
+         // 删除墓碑：记录「这条在什么时候被删了」，合并时不会把删掉的东西复活
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today = () => new Date().toISOString().slice(0,10);
@@ -1173,16 +1286,21 @@ function norm(s){ return String(s||'').toLowerCase().replace(/[\s,，。；;：:
 function selfJudge(level){
   const ok = level === 'ok';
   const v = S.verdict; const q = v.q;
-  judge(ok, v.answer || (ok?'自评：讲到了':level==='half'?'自评：半懂':'自评：不会'), q.answer||'', level, q);
+  const ai = v.ai ? Object.assign({}, v.ai, { selfJudged:true }) : null;
+  judge(ok, v.answer || (ok?'自评：讲到了':level==='half'?'自评：半懂':'自评：不会'), q.answer||'', level, q, ai);
 }
-function judge(ok, userAnswer, correctAnswer, selfLevel, qOverride){
+function judge(ok, userAnswer, correctAnswer, selfLevel, qOverride, aiInfo){
   const q = qOverride || curQ();
   S.peek = null;
   const half = selfLevel === 'half';
-  S.verdict = { mode:'normal', ok, userAnswer, correctAnswer, q, selfLevel:selfLevel||'' };
+  const ai = aiInfo || null;
+  S.verdict = { mode:'normal', ok, userAnswer, correctAnswer, q, selfLevel:selfLevel||'', ai:ai };
   S.phase = 'verdict';
   S._draft = '';
-  S.records.push({ id:uid(), date:today(), level:S.levels[S.cur].id, qi:S.qIndex, type:q.type, question:q.stem, userAnswer, correctAnswer, correct:(ok||half), point:q.point||'', explain:q.explain||'', selfLevel:selfLevel||'' });
+  const rec = { id:uid(), date:today(), level:S.levels[S.cur].id, qi:S.qIndex, type:q.type, question:q.stem, userAnswer, correctAnswer, correct:(ok||half), point:q.point||'', explain:q.explain||'', selfLevel:selfLevel||'' };
+  if(ai){ rec.ai = ai; rec.judgeBy = ai.selfJudged ? 'ai+self' : 'ai'; if(ai.score!=null) rec.aiScore = ai.score; rec.aiComment = ai.comment || ''; }
+  else rec.judgeBy = selfLevel ? 'self' : 'auto';
+  S.records.push(rec);
   if(ok && !half){ S.streak++; if(S.streak>=2) S.difficulty = Math.min(3,S.difficulty+1); }
   else {
     S.streak = 0;
@@ -1350,8 +1468,9 @@ function startDictation(){
 }
 function updateVoiceButtons(){
   const sp=$('#btnSpeak'), di=$('#btnDictate'), sup=$('#voiceSupport');
-  if(sp){ sp.textContent=voiceOn?'⏹':'🔊'; sp.classList.toggle('on',voiceOn); sp.title=voiceOn?'停止朗读':'朗读当前这一屏（再点一次停止）'; }
-  if(di){ di.textContent=recOn?'⏹':'🎤'; di.classList.toggle('rec',recOn); di.title=recOn?'停止听写':'语音作答：把说的话填进答案框'; }
+  const setIco=(el,ico)=>{ if(!el) return; const i=el.querySelector('.ai-ico'); if(i) i.textContent=ico; else el.textContent=ico; };
+  if(sp){ setIco(sp,voiceOn?'⏹':'🔊'); sp.classList.toggle('on',voiceOn); sp.title=voiceOn?'停止朗读':'朗读当前这一屏（再点一次停止）'; }
+  if(di){ setIco(di,recOn?'⏹':'🎤'); di.classList.toggle('rec',recOn); di.title=recOn?'停止听写':'语音作答：把说的话填进答案框'; }
   if(sup){
     const zh=pickVoice();
     sup.textContent='朗读：'+(ttsOK()?('可用'+(zh?'，已找到中文语音':'，未找到中文语音，可能读成外语腔')):'此浏览器不支持')
@@ -1851,14 +1970,7 @@ function viewSetup(){
       '<button class="btn ghost" onclick="loadDemo()">先看个示例</button>'+
     '</div>'+
     '<div class="notice" style="margin-top:14px">AI 教练要在「教练设置」里填自己的接口 / 模型 / 密钥，题目由模型按主题现编；自练模式不编造任何学科事实，只给通用的自检追问链，答案你自己写、自己判。示例包是一个完整可答的中性主题，用来看清整套流程。</div>'+
-    '<div class="feature-grid">'+
-      '<div class="feature"><b>路线按「能力」拆</b><span>每关是「学完你能做到什么」，不是知识点清单</span></div>'+
-      '<div class="feature"><b>一次只问一题</b><span>六种题型混着来，讲得少、问得多</span></div>'+
-      '<div class="feature"><b>进度永远在眼前</b><span>顶栏常驻进度条，不用往上翻</span></div>'+
-      '<div class="feature"><b>缩写首现就解释</b><span>中文全称 / 英文全称（缩写），自动进对照表</span></div>'+
-      '<div class="feature"><b>每道题都记</b><span>答对的也记，正确率曲线才完整</span></div>'+
-      '<div class="feature"><b>薄弱点会回来找你</b><span>1 → 3 → 7 → 15 → 30 天间隔复习</span></div>'+
-    '</div></div>';
+    '</div>';
 }
 function opts(arr,cur){ return arr.map(x=>'<option '+(x===cur?'selected':'')+'>'+esc(x)+'</option>').join(''); }
 async function loadDemo(){
@@ -2161,6 +2273,9 @@ function quizHtml(q, qn, qi, readonly){
     ? '<button class="btn soft" onclick="backToCurrent()">↩ 回到当前进度再答</button>'
     : '<button class="btn primary" onclick="submit()">交卷</button>'+
       (isOpen(q)?'<span class="muted" style="align-self:center">开放题交卷后可以让 AI 按要点判，也可以自己判</span>':'');
+  const voiceRow = readonly ? '' : '<div class="quiz-voice">'+
+    '<button class="btn ghost sm" onclick="speak(curQ().stem)" title="把这道题读出来">🔊 读题</button>'+
+    '<button class="btn ghost sm" onclick="startDictation()" title="把说的话填进答案框">🎤 语音作答</button></div>';
   const help = '<div class="btn-row" style="margin-top:12px;border-top:1px dashed var(--line-soft);padding-top:10px">'+
     '<button class="btn ghost sm" onclick="toggleHint()">'+(showHint?'收起提示':'💡 展开思路提示')+'</button>'+
     (q.extra?'<button class="btn ghost sm" onclick="toggleExtra()">'+(showExtra?'收起补充信息':'📌 补充信息')+'</button>':'')+
@@ -2168,7 +2283,7 @@ function quizHtml(q, qn, qi, readonly){
     '<button class="btn ghost sm" onclick="peekStage(\'brief\')">↩ 回看铺垫</button>'+
     '<button class="btn ghost sm" onclick="openGlossary(this)">📖 本关术语</button>'+
     '</div>';
-  return '<div class="block quiz">'+meta+'<div class="q-stem">'+esc(q.stem)+'</div>'+body+extra+
+  return '<div class="block quiz">'+meta+'<div class="q-stem">'+esc(q.stem)+'</div>'+body+voiceRow+extra+
     '<div class="btn-row">'+actions+'</div>'+help+'</div>';
 }
 const arr = v => Array.isArray(v) ? v.filter(x=>x!=null).map(String) : (v?[String(v)]:[]);
@@ -2178,17 +2293,18 @@ const AI_JUDGE_RULES = [
   '严格按题目给的判定要点逐条核对，用户没写的不要替他补；点评直接、写实，不夸奖、不写客套话，全程中文。',
   '严格返回纯 JSON：{"verdict":"ok|half|no","score":0到100的整数,"comment":"两到三句点评","hits":["说到的要点"],"misses":["没说到或说错的"],"better":"一句话给出更好的答法"}'
 ].join('\n');
-function aiJudgeHtml(a){
+function aiJudgeHtml(a, readonly){
   const lab={ok:'✅ 讲到了',half:'⚠️ 半懂',no:'❌ 没答上'}[a.verdict]||'⚠️ 半懂';
   const cls=a.verdict==='ok'?'ok':a.verdict==='no'?'bad':'warn';
-  let s='<div class="aijudge"><div class="q-meta"><span class="pill info">AI 判定</span><span class="pill '+cls+'">'+lab+'</span>'+
+  let s='<div class="aijudge"><div class="q-meta"><span class="pill info">🤖 AI 判定</span><span class="pill '+cls+'">'+lab+'</span>'+
     (a.score!=null?'<span class="pill">'+esc(a.score)+' / 100</span>':'')+'</div>';
   if(a.comment) s+='<div style="font-size:13.5px;line-height:1.75">'+esc(a.comment)+'</div>';
   if(a.hits && a.hits.length) s+='<div class="ai-line"><b>说到的：</b>'+esc(a.hits.join('；'))+'</div>';
   if(a.misses && a.misses.length) s+='<div class="ai-line"><b>缺的 / 说错的：</b>'+esc(a.misses.join('；'))+'</div>';
   if(a.better) s+='<div class="ai-line"><b>更好的答法：</b>'+esc(a.better)+'</div>';
-  s+='<div class="btn-row"><button class="btn primary sm" onclick="adoptAiJudge()">采纳这个判定</button>'+
-     '<button class="btn ghost sm" onclick="aiJudge()">让 AI 再判一次</button></div></div>';
+  if(!readonly) s+='<div class="btn-row"><button class="btn primary sm" onclick="adoptAiJudge()">采纳这个判定</button>'+
+     '<button class="btn ghost sm" onclick="aiJudge()">让 AI 再判一次</button></div>';
+  s+='</div>';
   return s;
 }
 async function aiJudge(){
@@ -2217,10 +2333,7 @@ function adoptAiJudge(){
   const v=S.verdict, a=v&&v.ai; if(!a) return;
   const q=v.q, ans=String(v.answer||''), half=a.verdict==='half';
   S.peek=null;
-  judge(a.verdict==='ok', ans||'（AI 判定：未作答）', q.answer||'', half?'half':'', q);
-  const r=S.records[S.records.length-1];
-  if(r){ r.judgeBy='ai'; r.aiComment=a.comment||''; if(a.score!=null) r.aiScore=a.score; }
-  S.verdict=Object.assign({},S.verdict,{ai:a});
+  judge(a.verdict==='ok', ans||'（AI 判定：未作答）', q.answer||'', half?'half':'', q, a);
   save(); render(); toast('已采纳 AI 判定');
 }
 function verdictHtml(){
@@ -2233,7 +2346,7 @@ function verdictHtml(){
       :v.ok?'<span class="pill ok">✅ 对</span>':'<span class="pill bad">❌ 不对</span>');
   let cls = v.mode==='open'?'':(v.selfLevel==='half'?'':(v.ok?'right':'wrong'));
   let s='<div class="block verdict '+cls+'"><div class="q-meta">'+head+'<span class="pill">考点：'+esc(q.point||'—')+'</span></div>';
-  if(v.userAnswer) s+='<div class="muted" style="margin-bottom:8px">你的答案：'+esc(String(v.userAnswer).slice(0,300))+'</div>';
+  if(v.userAnswer) s+='<div style="font-weight:600;margin-bottom:6px">你的答案</div><div class="answer-box" style="margin-bottom:12px">'+esc(String(v.userAnswer))+'</div>';
   if(q.answer) s+='<div style="font-weight:600;margin-bottom:6px">参考答案</div><div class="answer-box">'+esc(q.answer)+'</div>';
   if(q.rubric && q.rubric.length) s+='<div style="font-weight:600;margin:12px 0 4px">判定要点</div><ul class="rubric">'+q.rubric.map(r=>'<li>'+esc(r)+'</li>').join('')+'</ul>';
   if(q.explain) s+='<div style="font-weight:600;margin:12px 0 4px">为什么</div><div style="font-size:13.5px">'+esc(q.explain)+'</div>';
@@ -2246,7 +2359,7 @@ function verdictHtml(){
       '<button class="btn ghost sm" onclick="selfJudge(\'half\')">半懂 ⚠️ 回退 1 天</button>'+
       '<button class="btn ghost sm" onclick="selfJudge(\'no\')">不会 ❌ 记薄弱点</button></div>';
   } else {
-    if(v.ai) s+='<div class="muted" style="margin-top:10px">AI 判定已采纳：'+esc((v.ai.comment||'').slice(0,90))+'</div>';
+    if(v.ai) s+='<div style="font-weight:600;margin:14px 0 6px">🤖 AI 判定（对照你上面这份答案）</div>'+aiJudgeHtml(v.ai, true);
     s+='<div class="btn-row"><button class="btn primary" onclick="nextStep()">'+(S.qIndex+1<(curPack().questions||[]).length?'下一题':'本关结算')+'</button>'+
       (S.engine==='ai'?'<button class="btn ghost sm" onclick="rhythm(\'rephrase\')">换个说法再讲一遍</button>':'')+'</div>';
   }
@@ -2323,7 +2436,13 @@ function questionNav(qn){
   return '<div class="qnav"><span class="muted" style="margin-right:2px">题目</span>'+items.join('')+
     '<span class="step-tip">点题号回看已答过的题，不改动当前进度</span></div>';
 }
-function peekQuestion(i){ if(i>S.qIndex) return; S.peekQ = (i===S.qIndex ? null : i); S._extraFor=''; save(); render(); }
+function peekQuestion(i){
+  if(i>S.qIndex) return;
+  /* 结算 / 结课后，最后一题也要能点回去看答案与 AI 对照 */
+  const inSummary = S.phase==='summary' || S.phase==='done';
+  S.peekQ = inSummary ? (S.peekQ===i ? null : i) : (i===S.qIndex ? null : i);
+  S._extraFor=''; save(); render();
+}
 function backToCurrentQ(){ S.peekQ=null; save(); render(); }
 function pastQHtml(q, qi){
   const lv=S.levels[S.cur], rec=answerRecord(lv.id,qi,q);
@@ -2348,11 +2467,13 @@ function pastQHtml(q, qi){
       '<div class="option '+(truth===false?'correct':'')+(mine===false&&truth!==false?' incorrect':'')+'">❌ 错误</div>'+
       '</div><div class="answer-box">'+esc(rec?('你的理由：'+String(rec.userAnswer).replace(/^[对错][。.，,]?/,'')):'这题还没作答。')+'</div>';
   } else {
-    body='<div class="answer-box">'+(rec?esc(rec.userAnswer):'这题还没作答。')+'</div>';
+    body='<div style="font-weight:600;margin-bottom:6px">你的答案</div><div class="answer-box">'+(rec?esc(rec.userAnswer):'这题还没作答。')+'</div>';
   }
   if(rec && q.answer) body+='<div style="font-weight:600;margin:12px 0 6px">参考答案</div><div class="answer-box">'+esc(q.answer)+'</div>';
   if(q.rubric && q.rubric.length) body+='<div style="font-weight:600;margin:12px 0 4px">判定要点</div><ul class="rubric">'+q.rubric.map(r=>'<li>'+esc(r)+'</li>').join('')+'</ul>';
   if(q.explain) body+='<div style="font-weight:600;margin:12px 0 4px">为什么</div><div style="font-size:13.5px">'+esc(q.explain)+'</div>';
+  if(rec && rec.ai) body+='<div style="font-weight:600;margin:14px 0 6px">🤖 AI 判定（对照你这份答案）</div>'+aiJudgeHtml(rec.ai, true);
+  else if(rec && isOpen(q)) body+='<div class="muted" style="margin-top:12px">这题当时没有让 AI 判，只有你自己的判定。</div>';
   body+='<div class="btn-row" style="margin-top:12px;border-top:1px dashed var(--line-soft);padding-top:10px">'+
     '<button class="btn ghost sm" onclick="askAboutQuestion(this)">💬 就这题问教练</button>'+
     '<button class="btn ghost sm" onclick="openGlossary(this)">📖 本关术语</button></div>';
@@ -2754,7 +2875,7 @@ $('#btnTestCfg').onclick=async()=>{
     console.error('[连通测试失败]', e);
   }finally{ renderDiag(); btn.textContent='测一下连通'; btn.disabled=false; }
 };
-$('#btnTheme').onclick=()=>{ const d=document.body.getAttribute('data-theme')==='dark'; document.body.setAttribute('data-theme',d?'light':'dark'); localStorage.setItem(LS+'-theme',d?'light':'dark'); };
+$('#btnTheme').onclick=()=>{ const d=document.body.getAttribute('data-theme')==='dark'; document.body.setAttribute('data-theme',d?'light':'dark'); localStorage.setItem(LS+'-theme',d?'light':'dark'); if(typeof syncThemeHint==='function') syncThemeHint(); };
 $('#progressLine').onclick=openProgress;
 $('#genClose').onclick=()=>{ clearTimeout(genHideTimer); genHide(); };
 $('#btnPreviewPrompt').onclick=previewPrompt;
@@ -2835,6 +2956,7 @@ function syncScopeButtons(){
   document.querySelectorAll('#notesScope button').forEach(b=>b.classList.toggle('on', b.dataset.scope===notesScope));
 }
 function setNotesOpen(on){
+  if(on && typeof setPanelOpen==='function') setPanelOpen(false);
   document.body.setAttribute('data-notes-open', on?'1':'0');
   const d=$('#notesDrawer'); if(d) d.setAttribute('aria-hidden', on?'false':'true');
   const sc=$('#notesScrim'); if(sc) sc.hidden=!on;
@@ -3241,6 +3363,54 @@ $('#hlGotoNote').onclick=()=>{
 };
 $('#selClose').onclick=()=>{ hideSelBubble(); try{ window.getSelection().removeAllRanges(); }catch(e){} };
 $('#btnNotes').onclick=toggleNotes;
+
+/* ---------- 数据面板：默认收起，点顶栏「📊 数据」或头像菜单拉开 ---------- */
+function setPanelOpen(on){
+  const p=$('#dataPanel'), sc=$('#panelScrim'), b=$('#btnPanel');
+  if(!p) return;
+  if(on && document.body.getAttribute('data-notes-open')==='1') setNotesOpen(false);
+  p.classList.toggle('open', !!on);
+  p.setAttribute('aria-hidden', on?'false':'true');
+  if(sc) sc.hidden=!on;
+  if(b){ b.classList.toggle('on', !!on); b.setAttribute('aria-expanded', on?'true':'false'); }
+  if(on && typeof syncNotesTop==='function') syncNotesTop();
+}
+$('#btnPanel').onclick=()=>setPanelOpen(!$('#dataPanel').classList.contains('open'));
+$('#acctPanel').onclick=()=>setPanelOpen(true);
+$('#btnPanelClose').onclick=()=>setPanelOpen(false);
+$('#panelScrim').onclick=()=>setPanelOpen(false);
+
+/* ---------- 账号菜单：点顶栏头像开合 ---------- */
+function setAcctOpen(on){
+  const m=$('#acctMenu'), b=$('#btnAcct');
+  if(!m||!b) return;
+  m.hidden=!on;
+  b.setAttribute('aria-expanded', on?'true':'false');
+  if(on && typeof cloudUi==='function') cloudUi();
+}
+$('#btnAcct').onclick=e=>{ e.stopPropagation(); setAcctOpen($('#acctMenu').hidden); };
+document.addEventListener('click', e=>{
+  const m=$('#acctMenu'); if(!m || m.hidden) return;
+  if(m.contains(e.target) || (e.target.closest && e.target.closest('#btnAcct'))) return;
+  setAcctOpen(false);
+});
+document.addEventListener('keydown', e=>{ if(e.key==='Escape'){ setAcctOpen(false); setPanelOpen(false); } });
+document.querySelectorAll('#acctMenu .acct-item').forEach(b=>b.addEventListener('click', ()=>setAcctOpen(false)));
+$('#acctLogin').onclick=()=>{
+  if(typeof cloudAvailable==='function' && !cloudAvailable()){
+    toast('登录只在 WorkBuddy 发布链接里可用（当前是 '+location.hostname+'）');
+    $('#syncLocalInfo').textContent=syncSummary(); openModal('maskSync'); return;
+  }
+  setAuthMsg(''); const e=$('#authPhoneErr'); if(e) e.textContent=''; openModal('maskAuth');
+};
+$('#acctOut').onclick=()=>cloudSignOut();
+
+/* 主题切换时同步菜单里的提示 */
+function syncThemeHint(){
+  const h=$('#acctThemeHint'); if(!h) return;
+  h.textContent = document.body.getAttribute('data-theme')==='dark' ? '当前：深色' : '当前：浅色';
+}
+syncThemeHint();
 $('#notesRail').onclick=()=>setNotesOpen(true);
 $('#btnNotesClose').onclick=()=>setNotesOpen(false);
 $('#notesScrim').onclick=()=>setNotesOpen(false);
@@ -3321,7 +3491,7 @@ render();
    在另一台设备导入时按记录 id 合并（不是整包覆盖），所以两边各自新增的东西都能留下。
    API Key、MCP Token 永远不进快照。 */
 const TOMB_MAX = 800;
-function touchLocal(){ try{ localStorage.setItem(SAVEDAT_KEY, new Date().toISOString()); }catch(e){} }
+function touchLocal(){ try{ localStorage.setItem(SAVEDAT_KEY, new Date().toISOString()); }catch(e){} cloudDirty = true; scheduleCloudPush(); }
 function localSavedAt(){ try{ return localStorage.getItem(SAVEDAT_KEY)||''; }catch(e){ return ''; } }
 function blankTomb(){ return { notes:{}, highlights:{}, archives:{} }; }
 function readTomb(){
@@ -3418,8 +3588,7 @@ function previewSnapshot(){
   $('#syncPreview').textContent='这份快照来自 '+(String(d.exportedAt||'').slice(0,16).replace('T',' ')||'未知时间')
     +'：当前主题「'+esc((d.current&&d.current.topic)||'（空）')+'」 · 历史 '+(d.archives||[]).length+' 份 · 笔记 '+(d.notes||[]).length+' 条 · 高亮 '+(d.highlights||[]).length+' 处';
 }
-function applySnapshot(d, mode, withCfg){
-  const replace = mode==='replace';
+function applyMerged(d, replace, withCfg){
   const tomb = replace ? mergeTomb(blankTomb(), d.tombstones) : mergeTomb(readTomb(), d.tombstones);
   const takeAll=(arr,kind,cap)=>({ list:(arr||[]).filter(x=>x && x.id && !isGone(tomb,kind,x)).slice(0,cap), stat:{added:(arr||[]).length,updated:0,removed:0} });
   const n = replace ? takeAll(d.notes,'notes',NOTE_MAX)
@@ -3432,12 +3601,17 @@ function applySnapshot(d, mode, withCfg){
   notesAll=n.list; hlAll=h.list;
   writeArchives(a.list);
   let topicMsg='当前主题保留本机的';
-  const incomingNew = String(d.savedAt||'') > localSavedAt();
-  if(replace || (incomingNew && d.current && d.current.state)){
+  /* 时间一律按数值比，别拿字符串比（云端是 +00:00，本机是 Z，格式不同会误判） */
+  const tRemote=Date.parse(String(d.savedAt||'')), tLocal=Date.parse(String(localSavedAt()||''));
+  const incomingNew = isFinite(tRemote) && isFinite(tLocal) ? tRemote > tLocal : String(d.savedAt||'') > localSavedAt();
+  /* 远端状态是空的、而本机已经有路线：绝不把本机清掉 */
+  const remoteLevels = d.current && d.current.state && d.current.state.levels;
+  const wouldWipe = !replace && (S.levels||[]).length>0 && !(remoteLevels && remoteLevels.length);
+  if(replace || (incomingNew && d.current && d.current.state && !wouldWipe)){
     const keep=S.settings;
     S=Object.assign(blankState(), JSON.parse(JSON.stringify(d.current.state)));
     S.settings=keep; S.peek=null; S.peekQ=null; S.judgePick=null;
-    topicMsg='当前主题换成快照里的「'+(S.topic||'（空）')+'」';
+    topicMsg='当前主题换成「'+(S.topic||'（空）')+'」';
   }
   if(withCfg && d.settings){
     const localKey=S.settings.key, localTokens=(ext().mcp||[]).map(m=>m.token||'');
@@ -3450,10 +3624,14 @@ function applySnapshot(d, mode, withCfg){
   replayHighlights(); refreshNotesForHl(); renderNotes(); updateNotesBadge();
   if(typeof renderHistory==='function') renderHistory();
   render();
+  return { n:n, h:h, a:a, topicMsg:topicMsg };
+}
+function applySnapshot(d, mode, withCfg){
+  const r = applyMerged(d, mode==='replace', withCfg);
   $('#syncText').value=''; $('#syncPreview').textContent='';
   closeModal('maskSync');
-  toast('导入完成：笔记 +'+n.stat.added+' / 更新 '+n.stat.updated
-    +' · 高亮 +'+h.stat.added+' · 历史 +'+a.stat.added+'；'+topicMsg);
+  toast('导入完成：笔记 +'+r.n.stat.added+' / 更新 '+r.n.stat.updated
+    +' · 高亮 +'+r.h.stat.added+' · 历史 +'+r.a.stat.added+'；'+r.topicMsg);
 }
 function doSyncImport(mode){
   const d=readSyncInput(); if(!d) return;
@@ -3478,6 +3656,245 @@ $('#btnSyncReplace').onclick=()=>doSyncImport('replace');
 $('#btnSyncFile').onclick=pickSyncFile;
 $('#syncText').addEventListener('input', ()=>{ clearTimeout(previewSnapshot._t); previewSnapshot._t=setTimeout(previewSnapshot, 400); });
 $('#btnOpenSync').onclick=()=>{ $('#syncLocalInfo').textContent=syncSummary(); $('#syncPreview').textContent=''; openModal('maskSync'); };
+
+/* ================= 云同步：登录 + 自动同步 =================
+   记录按「kind + rid」逐条存云端（note / hl / arch / state / tomb），同步时先拉后推：
+   拉回来用和快照同一套 mergeRecords 合并，推上去用 upsert，所以两边各自新增的都留得住，
+   删掉的靠墓碑不复活。API Key 与 MCP Token 不进云端。 */
+function saveCloudMeta(){ try{ localStorage.setItem(CLOUD_META_KEY, JSON.stringify(cloudMeta)); }catch(e){} }
+function cloudAvailable(){
+  try{ return location.protocol==='https:' && location.hostname===new URL(CLOUD_CFG.endpoint).hostname; }
+  catch(e){ return false; }
+}
+function fmtClock(iso){
+  const d=new Date(iso); if(isNaN(d.getTime())) return '';
+  const p=n=>String(n).padStart(2,'0');
+  return p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes());
+}
+function maskPhone(v){ const s=String(v||''); return s.length>=7 ? s.slice(0,3)+'****'+s.slice(-4) : s; }
+function loadCloudSdk(){
+  return new Promise((res, rej)=>{
+    if(window.WorkBuddyCloud) return res();
+    const s=document.createElement('script'); s.src=CLOUD_SDK; s.async=true;
+    s.onload=()=> window.WorkBuddyCloud ? res() : rej(new Error('云端 SDK 没有加载成功'));
+    s.onerror=()=> rej(new Error('云端 SDK 下载失败（可能是网络限制）'));
+    document.head.appendChild(s);
+  });
+}
+async function cloudInit(){
+  if(cloud) return cloud;
+  await loadCloudSdk();
+  cloud = WorkBuddyCloud.createWorkBuddyCloud({
+    endpoint: CLOUD_CFG.endpoint,
+    oauthRelayBaseUrl: CLOUD_CFG.oauthRelayBaseUrl,
+    publishableKey: CLOUD_CFG.publishableKey
+  });
+  return cloud;
+}
+async function cloudSession(){
+  try{ await cloudInit(); const r=await cloud.auth.getSession(); return r.error ? null : (r.data||null); }
+  catch(e){ return null; }
+}
+function setCloudStatus(t){ const el=$('#cloudStatus'); if(el) el.textContent=t; }
+function setAuthMsg(t, isErr){ const el=$('#authMsg'); if(!el) return; el.textContent=t||''; el.style.color=isErr?'var(--red)':''; }
+function cloudUi(){
+  const on=!!cloudUser;
+  const b=$('#btnCloud'); if(b) b.classList.toggle('on', on);
+  /* 顶栏头像 + 账号菜单 */
+  const u0=cloudUser||{}, ph0=u0.phone||u0.phoneNumber||'';
+  const ab=$('#btnAcct'), ava=$('#acctAva'), avaB=$('#acctAvaBig'), lbl=$('#acctLbl'), nm=$('#acctName'), sub=$('#acctSub'),
+        al=$('#acctLogin'), ao=$('#acctOut'), hint=$('#acctSyncHint');
+  const initial = on ? (ph0 ? ph0.slice(-2) : String(u0.email||'我').slice(0,1).toUpperCase()) : '👤';
+  if(ab) ab.classList.toggle('logged', on);
+  if(ava) ava.textContent=initial;
+  if(avaB) avaB.textContent=initial;
+  if(lbl) lbl.textContent = on ? '账号' : '登录';
+  if(nm) nm.textContent = on ? (ph0 ? maskPhone(ph0) : (u0.email||'已登录')) : '未登录';
+  if(sub) sub.textContent = on ? (cloudMeta.lastSync ? '上次同步 '+fmtClock(cloudMeta.lastSync) : '还没同步过，点「云同步」立即同步')
+    : (cloudAvailable() ? '登录后手机和电脑自动同步' : '当前不在 WorkBuddy 发布链接，云同步不可用');
+  if(al) al.hidden=on;                 // 登录后不再显示登录按钮
+  if(ao) ao.hidden=!on;                // 没登录时不显示退出登录
+  if(hint) hint.textContent = on ? (cloudMeta.lastSync ? fmtClock(cloudMeta.lastSync) : '立即同步') : '未登录';
+  const lg=$('#btnCloudLogin'), sy=$('#btnCloudSync'), out=$('#btnCloudOut'), auto=$('#cloudAuto');
+  if(lg) lg.hidden=on;
+  if(out) out.hidden=!on;
+  if(sy) sy.disabled=!on;
+  if(auto) auto.checked = cloudMeta.auto!==false;
+  if(on){
+    const u=cloudUser||{};
+    const ph=u.phone||u.phoneNumber||'';
+    setCloudStatus('已登录'+(ph?'（'+maskPhone(ph)+'）':'')+' · '+(cloudMeta.lastSync?'上次同步 '+fmtClock(cloudMeta.lastSync):'还没同步过'));
+  } else if(!cloudAvailable()){
+    setCloudStatus('云同步只在 WorkBuddy 发布链接里可用（当前是 '+location.hostname+'），这里的数据仍然只存在本机。');
+  } else {
+    setCloudStatus('还没登录。登录后手机和电脑用同一个账号就能自动同步。');
+  }
+}
+/* ---- 拉：云端记录 → 本机合并 ---- */
+async function cloudPull(){
+  const { data, error } = await cloud.database.from('lc_records').select('kind,rid,data,updated_at');
+  if(error) throw new Error(error.message||'读取云端记录失败');
+  const rows=data||[];
+  const tomb=blankTomb(), notes=[], hls=[], archs=[]; let current=null, savedAt='';
+  rows.forEach(r=>{
+    const d=r.data||{}, ts=String(r.updated_at||'');
+    if(r.kind==='note') notes.push(d);
+    else if(r.kind==='hl') hls.push(d);
+    else if(r.kind==='arch') archs.push(d);
+    else if(r.kind==='state'){ current=d; savedAt=String((d&&d.savedAt)||ts||''); }   // 只认状态行自己的时间，别拿别的行当「远端更新」
+    else if(r.kind==='tomb'){ if(tomb[d.kind]) tomb[d.kind][d.id]=d.at||ts; }
+  });
+  if(!rows.length) return 0;
+  cloudPulling=true;
+  try{
+    /* 本机还有没推上去的改动时，一律不换当前主题：先推、后一次同步再比新旧 */
+    applyMerged({ savedAt:savedAt, current:cloudDirty ? null : current, archives:archs, notes:notes, highlights:hls, tombstones:tomb }, false, false);
+  }
+  finally{ cloudPulling=false; }
+  return rows.length;
+}
+/* ---- 推：本机全部记录 → 云端 upsert ---- */
+function cloudRows(){
+  const snap=buildSnapshot();
+  const base=snap.savedAt||new Date().toISOString();   // 缺时间戳的记录用本机快照时间，绝不用 now 伪造「远端更新」
+  const rows=[];
+  notesAll.forEach(n=>rows.push({ kind:'note', rid:String(n.id), data:n, updated_at:n.updatedAt||n.createdAt||base }));
+  hlAll.forEach(h=>rows.push({ kind:'hl', rid:String(h.id), data:h, updated_at:h.updatedAt||h.createdAt||base }));
+  readArchives().forEach(a=>rows.push({ kind:'arch', rid:String(a.id), data:a, updated_at:a.savedAt||a.updatedAt||base }));
+  rows.push({ kind:'state', rid:'current', data:{ topic:snap.current.topic, state:snap.current.state, savedAt:snap.savedAt }, updated_at:base });
+  const t=readTomb();
+  ['notes','highlights','archives'].forEach(k=>{
+    Object.keys(t[k]||{}).forEach(id=>rows.push({ kind:'tomb', rid:k+':'+id, data:{ kind:k, id:id, at:t[k][id] }, updated_at:t[k][id]||base }));
+  });
+  return rows;
+}
+async function cloudPush(){
+  const rows=cloudRows();
+  const up = await cloud.database.from('lc_records').upsert(rows, { onConflict:'owner_id,kind,rid' });
+  if(!up.error) return rows.length;
+  /* 兜底：upsert 不可用时，先清掉自己这账号下的旧行再整批写入（本机是完整副本，下一次同步会重试） */
+  const del = await cloud.database.from('lc_records').delete().eq('kind','note');
+  if(del.error) throw new Error(up.error.message||'写入云端失败');
+  await cloud.database.from('lc_records').delete().eq('kind','hl');
+  await cloud.database.from('lc_records').delete().eq('kind','arch');
+  await cloud.database.from('lc_records').delete().eq('kind','state');
+  await cloud.database.from('lc_records').delete().eq('kind','tomb');
+  const ins = await cloud.database.from('lc_records').insert(rows);
+  if(ins.error) throw new Error(ins.error.message||'写入云端失败');
+  return rows.length;
+}
+async function syncNow(silent){
+  if(cloudBusy) return;
+  if(genBusy){ clearTimeout(cloudPushTimer); cloudPushTimer=setTimeout(()=>{ syncNow(silent); }, 4000); return; }   // 生成中别插一脚
+  const s=await cloudSession();
+  if(!s){ cloudUser=null; cloudUi(); if(!silent){ toast('先登录再同步'); openModal('maskAuth'); } return; }
+  cloudUser=s.user||cloudUser||null;
+  cloudBusy=true; setCloudStatus('正在同步…');
+  try{
+    const pulled=await cloudPull();
+    const pushed=await cloudPush();
+    cloudDirty=false;
+    cloudMeta.lastSync=new Date().toISOString(); saveCloudMeta();
+    cloudUi();
+    setCloudStatus('已同步 '+fmtClock(cloudMeta.lastSync)+'：云端 '+pulled+' 条，本机推上去 '+pushed+' 条');
+    if(!silent) toast('云同步完成');
+  }catch(e){
+    setCloudStatus('同步失败：'+String(e.message||e).slice(0,80));
+    if(!silent) toast('云同步失败');
+  }
+  finally{ cloudBusy=false; }
+}
+function scheduleCloudPush(){
+  if(!cloudUser || cloudPulling || cloudMeta.auto===false) return;
+  clearTimeout(cloudPushTimer);
+  cloudPushTimer=setTimeout(()=>{ syncNow(true); }, 2500);
+}
+/* ---- 登录 ---- */
+async function afterSignedIn(){
+  cloudUi();
+  await syncNow(true);
+  toast('已登录，数据已同步');
+}
+async function cloudRestore(){
+  try{
+    await cloudInit();
+    const url=new URL(location.href);
+    if(url.searchParams.has('code') || url.searchParams.has('error')){
+      const provider=url.searchParams.get('provider');
+      if(provider!=='wechat' && provider!=='workbuddy'){ setAuthMsg('授权回调缺少登录方式，请重新登录', true); openModal('maskAuth'); cloudUi(); return; }
+      const handler = provider==='workbuddy' ? cloud.auth.handleWorkBuddyCallback : cloud.auth.handleWechatWebCallback;
+      if(typeof handler!=='function'){ setAuthMsg('当前 SDK 不支持这种登录方式', true); openModal('maskAuth'); cloudUi(); return; }
+      const r=await handler.call(cloud.auth);
+      if(r.error){ setAuthMsg('登录失败：'+r.error.message, true); openModal('maskAuth'); cloudUi(); return; }
+      if(r.data){
+        ['code','state','provider'].forEach(k=>url.searchParams.delete(k));
+        history.replaceState(null,'',url.pathname+url.search+url.hash);
+        cloudUser=r.data.user||null;
+        await afterSignedIn();
+        return;
+      }
+    }
+    const s=await cloudSession();
+    cloudUser = s ? (s.user||null) : null;
+    cloudUi();
+    if(cloudUser) await syncNow(true);
+  }catch(e){
+    setCloudStatus('云同步不可用：'+String(e.message||e).slice(0,60));
+  }
+}
+$('#btnCloud').onclick=()=>{ $('#syncLocalInfo').textContent=syncSummary(); $('#syncPreview').textContent=''; cloudUi(); openModal('maskSync'); };
+$('#btnCloudLogin').onclick=()=>{ setAuthMsg(''); $('#authPhoneErr').textContent=''; openModal('maskAuth'); };
+$('#authPhone').addEventListener('input', ()=>{ $('#authPhoneErr').textContent=''; });
+$('#btnAuthCode').onclick=async()=>{
+  const phone=($('#authPhone').value||'').trim();
+  if(!/^1\d{10}$/.test(phone)){ $('#authPhoneErr').textContent='请输入正确的 11 位手机号'; return; }
+  $('#authPhoneErr').textContent=''; setAuthMsg('正在发送验证码…');
+  const b=$('#btnAuthCode'); b.disabled=true;
+  try{
+    await cloudInit();
+    const sent=await cloud.auth.sendOtp({ phone:phone });
+    if(sent.error){ setAuthMsg('发送失败：'+sent.error.message, true); return; }
+    pendingOtp={ phone:phone, verificationId:sent.data.verificationId, isExistingUser:sent.data.isExistingUser };
+    setAuthMsg('验证码已发送，收到后填进去点「登录 / 注册」');
+  }catch(e){ setAuthMsg('发送失败：'+String(e.message||e), true); }
+  finally{ b.disabled=false; }
+};
+$('#btnAuthSubmit').onclick=async()=>{
+  const phone=($('#authPhone').value||'').trim();
+  const code=($('#authCode').value||'').trim();
+  const p=pendingOtp;
+  if(!p || p.phone!==phone){ setAuthMsg('先点「获取验证码」；换了号码要重新获取', true); return; }
+  if(!code){ setAuthMsg('验证码还没填', true); return; }
+  setAuthMsg('正在登录…');
+  const b=$('#btnAuthSubmit'); b.disabled=true;
+  try{
+    const r=await cloud.auth.verifyOtp({ phone:p.phone, verificationId:p.verificationId, isExistingUser:p.isExistingUser, token:code });
+    if(r.error){ setAuthMsg('登录失败：'+r.error.message, true); return; }
+    pendingOtp=null; $('#authCode').value='';
+    cloudUser=(r.data&&r.data.user)||null;
+    setAuthMsg(''); closeModal('maskAuth');
+    await afterSignedIn();
+  }catch(e){ setAuthMsg('登录失败：'+String(e.message||e), true); }
+  finally{ b.disabled=false; }
+};
+$('#btnAuthWechat').onclick=async()=>{
+  try{
+    await cloudInit();
+    const r=await cloud.auth.signInWithOAuth({ provider:'wechat', redirectTo:location.origin });
+    if(r.error){ setAuthMsg('微信登录打不开：'+r.error.message, true); return; }
+    location.assign(r.data.url);
+  }catch(e){ setAuthMsg('微信登录打不开：'+String(e.message||e), true); }
+};
+async function cloudSignOut(){
+  try{ await cloudInit(); await cloud.auth.signOut(); }catch(e){}
+  cloudUser=null; cloudUi(); toast('已退出登录，本机数据保留');
+}
+$('#btnCloudOut').onclick=cloudSignOut;
+$('#btnCloudSync').onclick=()=>syncNow(false);
+$('#cloudAuto').onchange=()=>{ cloudMeta.auto=$('#cloudAuto').checked; saveCloudMeta(); };
+document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='visible' && cloudUser) syncNow(true); });
+window.addEventListener('online', ()=>{ if(cloudUser) syncNow(true); });
+if(cloudAvailable()) cloudRestore(); else cloudUi();
 
 /* ================= PWA：离线可用 + 加到桌面 ================= */
 function syncThemeColor(){
