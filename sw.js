@@ -2,8 +2,9 @@
    index.html 是单文件（CSS / JS 全内联），所以只要缓存这一个文件就能离线跑完整套功能；
    学习记录、笔记、高亮都在 localStorage 里，不走网络。
    策略：同源 GET 一律「先网络、失败回落缓存」，保证发新版后能立刻更新，断网时照常用。 */
-const CACHE = 'learning-coach-v4';
-const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png', './icon-maskable-512.png'];
+const CACHE = 'learning-coach-v5';
+const QS = self.location.search || '';   // 分享网关的 sharecode 必须一路带着
+const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png', './icon-maskable-512.png'].map(u => u + QS);
 
 self.addEventListener('install', e => {
   e.waitUntil(
