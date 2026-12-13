@@ -493,8 +493,12 @@ body[data-hl-off="1"] mark.hl-mark{background:transparent;border-bottom:0;paddin
 .panel-head{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line);background:var(--card);position:relative}
 .panel-head b{font-size:14px}
 .panel-head .spacer{flex:1}
-.panel-body{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:14px}
-.panel-body .card{padding:14px}
+/* 块流而不是定高 flex 列：卡片按内容撑开、整块面板一起滚。
+   原来 flex 列里的卡片默认可压缩，加上手机端 .card 的 overflow-x:auto（另一轴也算 auto），
+   每张卡会被压到百来像素、各自出一条滚动条 —— 手机上看着就像「全是收起来的小模块」。 */
+.panel-body{flex:1;overflow:auto;padding:14px;display:block;-webkit-overflow-scrolling:touch}
+.panel-body .card{padding:14px;margin-bottom:14px}
+.panel-body .card:last-child{margin-bottom:0}
 
 /* ================= 账号菜单（顶栏头像点开） ================= */
 .acct-btn{display:flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--card);border-radius:999px;
@@ -537,11 +541,11 @@ body[data-hl-off="1"] mark.hl-mark{background:transparent;border-bottom:0;paddin
 .fab-main:hover{box-shadow:0 10px 26px rgba(0,0,0,.32)}
 .fab-main:active{cursor:grabbing}
 .fab-main.open{transform:rotate(45deg)}
-.fab-menu,.fab-panel{position:absolute;right:0;bottom:calc(100% + 10px);z-index:1}
+.fab-menu{position:absolute;right:0;bottom:calc(100% + 10px);z-index:1}
 .fab-menu{display:flex;flex-direction:column;align-items:flex-end;gap:9px;opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .16s,transform .16s,visibility .16s;pointer-events:none}
 .fab.open .fab-menu{opacity:1;visibility:visible;transform:none;pointer-events:auto}
-.fab.below .fab-menu,.fab.below .fab-panel{top:calc(100% + 10px);bottom:auto}
-.fab.left .fab-menu,.fab.left .fab-panel{left:0;right:auto;align-items:flex-start}
+.fab.below .fab-menu{top:calc(100% + 10px);bottom:auto}
+.fab.left .fab-menu{left:0;right:auto;align-items:flex-start}
 .fab-item{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 5px 5px 14px;box-shadow:0 4px 16px rgba(0,0,0,.18);cursor:pointer;max-width:calc(100vw - 40px);transform:scale(.45) translateY(14px);transform-origin:bottom right;opacity:0;transition:transform .22s cubic-bezier(.2,.9,.3,1),opacity .18s,border-color .15s}
 .fab.below .fab-item{transform:scale(.45) translateY(-14px);transform-origin:top right}
 .fab.left .fab-item{transform-origin:bottom left}
@@ -559,12 +563,14 @@ body[data-hl-off="1"] mark.hl-mark{background:transparent;border-bottom:0;paddin
 .fab-ico{width:34px;height:34px;border-radius:50%;background:var(--brand-soft);color:var(--brand-ink);display:grid;place-items:center;font-size:16px;flex:none;position:relative}
 .fab-item[data-act="chat"] .fab-ico{background:#FFD666;color:#5A4300}
 .fab-ico .float-badge{position:absolute;top:-4px;right:-5px}
-/* 三个功能面板共用一套「从按钮长出」的动画与定位 */
-.fab-panel{width:min(380px,calc(100vw - 40px));max-height:min(70vh,560px);background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 38px rgba(0,0,0,.26);display:flex;flex-direction:column;overflow:hidden;opacity:0;visibility:hidden;transform:scale(.85) translateY(10px);transform-origin:bottom right;transition:opacity .16s,transform .18s cubic-bezier(.2,.9,.3,1),visibility .16s;pointer-events:none}
-.fab.below .fab-panel{transform:scale(.85) translateY(-10px);transform-origin:top right}
-.fab.left .fab-panel{transform-origin:bottom left}
-.fab.below.left .fab-panel{transform-origin:top left}
-.fab[data-open="note"] #fabNote,.fab[data-open="chat"] #fabChat,.fab[data-open="gloss"] #fabGloss{opacity:1;visibility:visible;transform:scale(1) translateY(0);pointer-events:auto}
+/* 三个功能面板：各自独立的浮窗 —— 可分别拖动、可同时打开，不再粘在 + 号上 */
+.fp-layer{position:fixed;inset:0;z-index:55;pointer-events:none}
+.fp-layer>.fab-panel{pointer-events:auto}
+.fab-panel{position:fixed;left:0;top:0;width:min(380px,calc(100vw - 24px));max-height:min(70vh,560px);background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 38px rgba(0,0,0,.26);display:flex;flex-direction:column;overflow:hidden;opacity:0;visibility:hidden;transform:scale(.86);transform-origin:50% 100%;transition:opacity .16s,transform .2s cubic-bezier(.2,.9,.3,1),visibility .16s;pointer-events:none;will-change:left,top}
+.fab-panel.open{opacity:1;visibility:visible;transform:none;pointer-events:auto}
+.fab-panel.dragging{transition:none}
+.fab-panel.dragging .fab-panel-head{cursor:grabbing}
+.fab-panel-head{cursor:grab;user-select:none;touch-action:none}
 .fab-panel .fab-panel-body{padding:12px}
 #fabNote .fab-panel-body textarea{width:100%;min-height:78px;resize:vertical;font-size:13px}
 .fab-note-ops{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
@@ -583,11 +589,7 @@ body[data-hl-off="1"] mark.hl-mark{background:transparent;border-bottom:0;paddin
 .side-link{display:block;width:100%;border:0;background:transparent;border-radius:9px;padding:10px 11px;margin-bottom:3px;font-size:13.5px;color:var(--ink);text-align:left;cursor:pointer;transition:.12s}
 .side-link:hover{background:var(--brand-soft);color:var(--brand-ink)}
 .side-foot{padding:16px;text-align:center;color:var(--ink-3);font-size:11px;border-top:1px solid var(--line-soft);margin-top:8px}
-@media(hover:hover) and (pointer:fine){
-  .fab:hover .fab-menu{opacity:1;visibility:visible;transform:none;pointer-events:auto}
-  .fab:hover .fab-item{transform:scale(1) translateY(0);opacity:1}
-  .fab:hover .fab-main{transform:rotate(45deg)}
-}
+/* 手机上也照样展开成浮窗（由 JS 定位到视口内，可手指拖动） */
 @media(max-width:760px){
   .fab{right:14px;bottom:calc(14px + env(safe-area-inset-bottom))}
   .fab-main{width:50px;height:50px}
@@ -656,8 +658,18 @@ body[data-hl-off="1"] mark.hl-mark{background:transparent;border-bottom:0;paddin
   <div class="maincol" id="maincol"></div>
 </div>
 
-<!-- 悬浮操作按钮：写笔记 / 问教练 / 术语表；三个功能共用「从按钮长出」的面板 -->
+<!-- 悬浮操作按钮：写笔记 / 问教练 / 术语表 -->
 <div class="fab" id="fabWrap">
+  <div class="fab-menu" id="fabMenu">
+    <button class="fab-item" data-act="note" type="button"><span class="fab-label">写笔记</span><span class="fab-ico">📝</span></button>
+    <button class="fab-item" data-act="chat" type="button"><span class="fab-label">问教练</span><span class="fab-ico">💬<span class="float-badge" id="chatBadgeItem" hidden>0</span></span></button>
+    <button class="fab-item" data-act="gloss" type="button"><span class="fab-label">术语表</span><span class="fab-ico">📖<span class="float-badge" id="glossBadgeItem" hidden>0</span></span></button>
+  </div>
+  <button class="fab-main" id="fabMain" type="button" aria-label="快捷操作：写笔记、问教练、术语表" aria-expanded="false">+</button>
+</div>
+
+<!-- 三个功能面板：各自独立的浮窗，能分别拖动、也能同时开着 -->
+<div class="fp-layer" id="fpLayer">
   <!-- 写笔记 -->
   <div class="fab-panel" id="fabNote" data-panel="note" role="dialog" aria-label="写笔记">
     <div class="fab-panel-head"><b>📝 写笔记</b><span class="spacer"></span><button type="button" class="fp-close" data-fab-close aria-label="收起">×</button></div>
@@ -686,12 +698,6 @@ body[data-hl-off="1"] mark.hl-mark{background:transparent;border-bottom:0;paddin
       <button type="button" class="fp-close" data-fab-close aria-label="收起">×</button></div>
     <div class="fab-panel-body" id="glossaryPopBody"></div>
   </div>
-  <div class="fab-menu" id="fabMenu">
-    <button class="fab-item" data-act="note" type="button"><span class="fab-label">写笔记</span><span class="fab-ico">📝</span></button>
-    <button class="fab-item" data-act="chat" type="button"><span class="fab-label">问教练</span><span class="fab-ico">💬<span class="float-badge" id="chatBadgeItem" hidden>0</span></span></button>
-    <button class="fab-item" data-act="gloss" type="button"><span class="fab-label">术语表</span><span class="fab-ico">📖<span class="float-badge" id="glossBadgeItem" hidden>0</span></span></button>
-  </div>
-  <button class="fab-main" id="fabMain" type="button" aria-label="快捷操作：写笔记、问教练、术语表" aria-expanded="false">+</button>
 </div>
 
 <!-- 主题配色 -->
@@ -1071,7 +1077,14 @@ const CLOUD_CFG = {
   oauthRelayBaseUrl: 'https://www.workbuddy.cn/v2/as/genie-baas/oauth',
   publishableKey: 'wbpk_7Sf2vEtoEZNYi6bBd0a05C_S3fkoS0mTEd0zjMey57k0dHCLODqq4Pj'
 };
-const CLOUD_SDK = 'https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-cloud-sdk@dev/lib/index.global.js';
+/* 云端 SDK 走多个 CDN 回退：国内直连 cdn.jsdelivr.net 经常直接失败（就是「发送失败：云端 SDK 下载失败」），
+   实测 fastly.jsdelivr.net 与 unpkg.com 可用。第一个成功了就记下来，下次优先用它。 */
+const CLOUD_SDK_URLS = [
+  'https://fastly.jsdelivr.net/npm/@tencent-ai/workbuddy-cloud-sdk@dev/lib/index.global.js',
+  'https://unpkg.com/@tencent-ai/workbuddy-cloud-sdk@dev/lib/index.global.js',
+  'https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-cloud-sdk@dev/lib/index.global.js'
+];
+const CLOUD_SDK_KEY = LS + '-sdk-src';
 const CLOUD_META_KEY = LS + '-cloud';
 let cloud = null, cloudUser = null, cloudBusy = false, cloudPulling = false, cloudPushTimer = null, pendingOtp = null;
 let cloudDirty = false;   // 本机有还没推上云的改动：这时拉回来绝不换掉当前主题
@@ -3494,7 +3507,7 @@ $('#btnSpeak').onclick=toggleSpeak;
 $('#btnDictate').onclick=startDictation;
 $('#btnChatSend').onclick=sendChat;
 $('#chatInput').addEventListener('keydown',e=>{ if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); sendChat(); } });
-document.addEventListener('keydown',e=>{ if(e.key==='Escape' && typeof closeFabFeature==='function') closeFabFeature(); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape' && typeof closeTopFabPanel==='function') closeTopFabPanel(); });
 $('#btnNew').onclick=startNewTopic;
 $('#btnHistory').onclick=()=>{ renderHistory(); openModal('maskHistory'); };
 $('#btnExportAll').onclick=exportAllArchives;
@@ -4015,7 +4028,7 @@ $('#acctLogin').onclick=()=>{
     toast('登录只在 WorkBuddy 发布链接里可用（当前是 '+location.hostname+'）');
     $('#syncLocalInfo').textContent=syncSummary(); openModal('maskSync'); return;
   }
-  setAuthMsg(''); const e=$('#authPhoneErr'); if(e) e.textContent=''; openModal('maskAuth');
+  setAuthMsg(''); const e=$('#authPhoneErr'); if(e) e.textContent=''; openModal('maskAuth'); warmCloudSdk();
 };
 $('#acctOut').onclick=()=>cloudSignOut();
 
@@ -4030,15 +4043,20 @@ syncThemeHint();
 const fabWrap=$('#fabWrap'), fabMain=$('#fabMain'), fabNoteText=$('#fabNoteText');
 const FAB_POS_KEY=LS+'-fab-pos';
 const FAB_PANELS={note:'#fabNote', chat:'#fabChat', gloss:'#fabGloss'};
-let fabActive=null; // 当前展开的功能：'note' | 'chat' | 'gloss' | null
+const FP_POS_KEY=LS+'-fp-pos';
+const fabOpen=new Set();   // 当前开着的面板：可同时有多个
+let fpZ=1;                 // 浮窗层级，最后点/拖的置顶
+function fpEl(act){ return FAB_PANELS[act] ? $(FAB_PANELS[act]) : null; }
+function fpSavedPos(){
+  try{ return JSON.parse(localStorage.getItem(FP_POS_KEY)||'{}')||{}; }catch(e){ return {}; }
+}
+function fpSavePos(act,left,top){
+  try{ const p=fpSavedPos(); p[act]={left:Math.round(left),top:Math.round(top)}; localStorage.setItem(FP_POS_KEY,JSON.stringify(p)); }catch(e){}
+}
 function placeFabMenu(){
   const r=fabWrap.getBoundingClientRect(), size=r.width||52;
-  // 面板比菜单高：按当前展开内容决定朝上还是朝下、左对齐还是右对齐
-  const panel=fabActive&&$(FAB_PANELS[fabActive]);
-  const need=panel?Math.min(panel.offsetHeight||360,window.innerHeight-90):185;
-  const wide=panel?Math.min(panel.offsetWidth||380,window.innerWidth-60):240;
-  const below=(window.innerHeight-(r.top+size))>need;
-  const alignLeft=r.left<wide;
+  const below=(window.innerHeight-(r.top+size))>185;
+  const alignLeft=r.left<240;
   fabWrap.classList.toggle('below',below);
   fabWrap.classList.toggle('above',!below);
   fabWrap.classList.toggle('left',alignLeft);
@@ -4048,41 +4066,84 @@ function setFabOpen(on){
   if(!fabWrap) return;
   if(on) placeFabMenu();
   fabWrap.classList.toggle('open',!!on);
-  if(!on) fabWrap.removeAttribute('data-open');
   fabMain.textContent=on?'×':'+';
   fabMain.setAttribute('aria-expanded',on?'true':'false');
 }
 function syncFabItemHighlight(){
-  fabWrap.querySelectorAll('.fab-item').forEach(b=>b.classList.toggle('on',b.dataset.act===fabActive));
+  fabWrap.querySelectorAll('.fab-item').forEach(b=>b.classList.toggle('on',fabOpen.has(b.dataset.act)));
 }
-/* 关闭当前面板，带原路收回动画；清空笔记草稿 */
-function closeFabFeature(){
-  if(!fabWrap) return;
-  fabWrap.removeAttribute('data-open');
-  if(fabNoteText) fabNoteText.value='';
-  fabActive=null;
-  syncFabItemHighlight();
-  fabMain.textContent='+';
-  fabMain.setAttribute('aria-expanded','false');
+/* 把浮窗约束在视口内（留 8px 边距） */
+function clampPanelPos(left,top,w,h){
+  const m=8;
+  return {
+    left:Math.min(Math.max(left,m),Math.max(m,window.innerWidth-w-m)),
+    top:Math.min(Math.max(top,m),Math.max(m,window.innerHeight-h-m))
+  };
 }
-function closeFabNote(){ if(fabActive==='note') closeFabFeature(); }
-/* 打开某个功能面板：渲染内容 → 定位 → 长出 */
+/* 定位一个浮窗：有记过位置就还原，否则贴着 + 号旁边；transform-origin 指向按钮，看起来是从按钮长出来的 */
+function placePanel(el,act,preferAnchor){
+  const w=el.offsetWidth||380, h=el.offsetHeight||360;
+  const saved=fpSavedPos()[act];
+  let left,top;
+  if(!preferAnchor && saved && isFinite(saved.left) && isFinite(saved.top)){
+    left=saved.left; top=saved.top;
+  }else{
+    const r=fabWrap.getBoundingClientRect(), size=r.width||52, gap=10;
+    const above=r.top-h-gap;
+    top = above>=8 ? above : Math.min(window.innerHeight-h-8, r.bottom+gap);
+    left = r.right-w;
+    if(left<8) left=Math.max(8, r.left-size);
+  }
+  const c=clampPanelPos(left,top,w,h);
+  el.style.left=c.left+'px'; el.style.top=c.top+'px';
+  const fr=fabWrap.getBoundingClientRect();
+  const ox=Math.min(Math.max(fr.left+fr.width/2-c.left,0),w);
+  const oy=Math.min(Math.max(fr.top+fr.height/2-c.top,0),h);
+  el.style.transformOrigin=Math.round(ox)+'px '+Math.round(oy)+'px';
+  return c;
+}
+function raisePanel(el){ el.style.zIndex=String(++fpZ); }
+function repositionOpenPanels(){
+  fabOpen.forEach(act=>{
+    const el=fpEl(act); if(!el) return;
+    const c=clampPanelPos(parseFloat(el.style.left)||0, parseFloat(el.style.top)||0, el.offsetWidth, el.offsetHeight);
+    el.style.left=c.left+'px'; el.style.top=c.top+'px';
+  });
+}
+/* 打开某个功能面板（已开则置顶，不关别的） */
 function openFabFeature(act){
-  if(!FAB_PANELS[act]) return;
-  if(fabActive===act){ setFabOpen(false); closeFabFeature(); return; }   // 再点同一项：原路收回
-  closeFabFeature();
-  setFabOpen(false);
-  fabActive=act;
-  placeFabMenu();
-  fabWrap.setAttribute('data-open',act);
-  syncFabItemHighlight();
-  fabMain.textContent='×';
-  fabMain.setAttribute('aria-expanded','true');
-  if(act==='note' && fabNoteText) requestAnimationFrame(()=>{ if(fabActive==='note') fabNoteText.focus(); });
+  const el=fpEl(act); if(!el) return;
+  if(fabOpen.has(act)){ raisePanel(el); return; }
   if(act==='chat') renderChat();
   if(act==='gloss') renderGlossaryPop();
+  el.classList.add('open');
+  raisePanel(el);
+  placePanel(el,act,false);
+  fabOpen.add(act);
+  syncFabItemHighlight();
+  setFabOpen(false);   // 选了功能就把菜单收起来，面板留着
+  if(act==='note' && fabNoteText) requestAnimationFrame(()=>{ if(fabOpen.has('note')) fabNoteText.focus(); });
 }
-/* 供正文里的「本关术语」「就这题问教练」调用：统一改走 FAB 面板 */
+/* 关闭单个面板；写笔记的草稿跟着一起清 */
+function closeFabPanel(act){
+  const el=fpEl(act); if(!el) return;
+  el.classList.remove('open','dragging');
+  fabOpen.delete(act);
+  if(act==='note' && fabNoteText) fabNoteText.value='';
+  syncFabItemHighlight();
+}
+/* 兼容旧调用：全部关掉 */
+function closeFabFeature(){
+  [...fabOpen].forEach(act=>closeFabPanel(act));
+  setFabOpen(false);
+}
+function closeFabNote(){ closeFabPanel('note'); }
+function closeTopFabPanel(){
+  let top=null, best=-1;
+  fabOpen.forEach(act=>{ const el=fpEl(act); const z=parseInt((el&&el.style.zIndex)||'0',10); if(z>=best){ best=z; top=act; } });
+  if(top) closeFabPanel(top);
+}
+/* 供正文里的「本关术语」「就这题问教练」调用 */
 function openGlossary(){ openFabFeature('gloss'); }
 function openChat(){ openFabFeature('chat'); }
 function closeFloat(){ closeFabFeature(); }   // 兼容旧调用
@@ -4109,7 +4170,7 @@ if(fabMain){
     }
   }catch(e){}
   requestAnimationFrame(clampFab);
-  window.addEventListener('resize',clampFab);
+  window.addEventListener('resize',()=>{ clampFab(); repositionOpenPanels(); });
 
   fabMain.addEventListener('pointerdown',e=>{
     if(e.button!=null && e.button!==0) return;
@@ -4121,7 +4182,8 @@ if(fabMain){
     if(!fabDrag) return;
     const dx=e.clientX-fabDrag.x, dy=e.clientY-fabDrag.y;
     if(!fabDrag.moved && Math.abs(dx)+Math.abs(dy)<4) return;
-    if(!fabDrag.moved){ setFabOpen(false); closeFabFeature(); fabDrag.moved=true; }
+    // 只收菜单；已经打开的面板不动 —— 拖按钮不该把面板带走
+    if(!fabDrag.moved){ setFabOpen(false); fabDrag.moved=true; }
     const size=fabWrap.offsetWidth||52;
     const left=Math.min(Math.max(fabDrag.left+dx,8),Math.max(8,window.innerWidth-size-8));
     const top=Math.min(Math.max(fabDrag.top+dy,8),Math.max(8,window.innerHeight-size-8));
@@ -4138,16 +4200,21 @@ if(fabMain){
   fabMain.onclick=e=>{
     e.stopPropagation();
     if(fabBlockClick) return;
-    // 有功能展开时，先原路收回；否则才开合菜单
-    if(fabActive){ closeFabFeature(); return; }
+    // 只负责开合菜单；面板各自有 × 和拖动，不跟着按钮走
     setFabOpen(!fabWrap.classList.contains('open'));
   };
   fabWrap.querySelectorAll('.fab-item').forEach(b=>{
-    b.onclick=e=>{ e.stopPropagation(); openFabFeature(b.dataset.act); };
+    b.onclick=e=>{
+      e.stopPropagation();
+      const act=b.dataset.act;
+      if(fabOpen.has(act)) closeFabPanel(act);   // 再点同一项：收回这一块
+      else openFabFeature(act);
+      setFabOpen(false);   // 选完就把菜单收起（开和关都一致）
+    };
   });
   document.addEventListener('click',e=>{
     if(fabWrap.contains(e.target)) return;
-    if(fabActive) closeFabFeature();
+    if(e.target.closest && e.target.closest('.fab-panel')) return;   // 点面板内部不关菜单以外的任何东西
     if(fabWrap.classList.contains('open')) setFabOpen(false);
   });
   $('#fabNoteCancel').onclick=closeFabNote;
@@ -4160,7 +4227,41 @@ if(fabMain){
     if((e.ctrlKey||e.metaKey) && e.key==='Enter'){ e.preventDefault(); $('#fabNoteSave').click(); }
     else if(e.key==='Escape'){ e.stopPropagation(); closeFabNote(); }
   });
-  fabWrap.querySelectorAll('[data-fab-close]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); closeFabFeature(); });
+  // 每块面板的 × 只关自己
+  document.querySelectorAll('.fab-panel [data-fab-close]').forEach(b=>{
+    b.onclick=e=>{ e.stopPropagation(); closeFabPanel(b.closest('.fab-panel').dataset.panel); };
+  });
+  // 标题栏拖动：每块面板各自拖，互不影响
+  document.querySelectorAll('.fab-panel').forEach(el=>{
+    const act=el.dataset.panel, head=el.querySelector('.fab-panel-head');
+    if(!head) return;
+    let st=null;
+    head.addEventListener('pointerdown',e=>{
+      if(e.button!=null && e.button!==0) return;
+      if(e.target.closest('button,input,textarea,a,select')) return;   // 点标题栏上的按钮不算拖
+      const r=el.getBoundingClientRect();
+      st={x:e.clientX,y:e.clientY,left:r.left,top:r.top,moved:false};
+      raisePanel(el);
+      try{ head.setPointerCapture(e.pointerId); }catch(err){}
+    });
+    head.addEventListener('pointermove',e=>{
+      if(!st) return;
+      const dx=e.clientX-st.x, dy=e.clientY-st.y;
+      if(!st.moved && Math.abs(dx)+Math.abs(dy)<3) return;
+      if(!st.moved){ st.moved=true; el.classList.add('dragging'); }
+      const c=clampPanelPos(st.left+dx, st.top+dy, el.offsetWidth, el.offsetHeight);
+      el.style.left=c.left+'px'; el.style.top=c.top+'px';
+    });
+    const endDrag=e=>{
+      if(!st) return;
+      const moved=st.moved; st=null;
+      el.classList.remove('dragging');
+      try{ head.releasePointerCapture(e.pointerId); }catch(err){}
+      if(moved){ const r=el.getBoundingClientRect(); fpSavePos(act,r.left,r.top); }
+    };
+    head.addEventListener('pointerup',endDrag);
+    head.addEventListener('pointercancel',endDrag);
+  });
 }
 
 /* ---------- 主题配色 ---------- */
@@ -4493,14 +4594,41 @@ function fmtClock(iso){
   return p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes());
 }
 function maskPhone(v){ const s=String(v||''); return s.length>=7 ? s.slice(0,3)+'****'+s.slice(-4) : s; }
-function loadCloudSdk(){
+/* 插一个 <script> 并等它加载；超时就放弃并移掉，好让下一个源干净重试 */
+function loadScriptOnce(url, timeoutMs){
   return new Promise((res, rej)=>{
-    if(window.WorkBuddyCloud) return res();
-    const s=document.createElement('script'); s.src=CLOUD_SDK; s.async=true;
-    s.onload=()=> window.WorkBuddyCloud ? res() : rej(new Error('云端 SDK 没有加载成功'));
-    s.onerror=()=> rej(new Error('云端 SDK 下载失败（可能是网络限制）'));
+    const s=document.createElement('script');
+    s.src=url; s.async=true;
+    let done=false;
+    const fail=msg=>{ if(done) return; done=true; clearTimeout(t); try{ s.remove(); }catch(e){} rej(new Error(msg)); };
+    const t=setTimeout(()=>fail('timeout'), timeoutMs||9000);
+    s.onload=()=>{ if(done) return; done=true; clearTimeout(t); window.WorkBuddyCloud ? res(url) : fail('no global'); };
+    s.onerror=()=>fail('net');
     document.head.appendChild(s);
   });
+}
+function cloudSdkUrls(){
+  const list=[];
+  try{ const saved=localStorage.getItem(CLOUD_SDK_KEY); if(saved) list.push(saved); }catch(e){}
+  CLOUD_SDK_URLS.forEach(u=>{ if(list.indexOf(u)<0) list.push(u); });
+  return list;
+}
+async function loadCloudSdk(){
+  if(window.WorkBuddyCloud) return;
+  let last='';
+  for(const url of cloudSdkUrls()){
+    try{
+      await loadScriptOnce(url);
+      try{ localStorage.setItem(CLOUD_SDK_KEY,url); }catch(e){}
+      return;
+    }catch(e){ last=e.message; }
+  }
+  throw new Error('云端 SDK 下载失败（几个 CDN 都连不上，属于网络限制，不是验证码服务的问题）');
+}
+/* 打开登录框时先偷偷预热，用户点「获取验证码」时就不用等下载 */
+function warmCloudSdk(){
+  if(!cloudAvailable() || window.WorkBuddyCloud) return;
+  loadCloudSdk().catch(()=>{});
 }
 async function cloudInit(){
   if(cloud) return cloud;
@@ -4664,7 +4792,7 @@ async function cloudRestore(){
   }
 }
 $('#btnCloud').onclick=()=>{ $('#syncLocalInfo').textContent=syncSummary(); $('#syncPreview').textContent=''; cloudUi(); openModal('maskSync'); };
-$('#btnCloudLogin').onclick=()=>{ setAuthMsg(''); $('#authPhoneErr').textContent=''; openModal('maskAuth'); };
+$('#btnCloudLogin').onclick=()=>{ setAuthMsg(''); $('#authPhoneErr').textContent=''; openModal('maskAuth'); warmCloudSdk(); };
 $('#authPhone').addEventListener('input', ()=>{ $('#authPhoneErr').textContent=''; });
 $('#btnAuthCode').onclick=async()=>{
   const phone=($('#authPhone').value||'').trim();
