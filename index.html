@@ -312,28 +312,16 @@ body[data-hl-off="1"] mark.hl-mark{background:transparent;border-bottom:0;paddin
 .hl-tools button{border:0;background:transparent;color:var(--ink-3);font-size:11.5px;padding:2px 4px}
 .hl-tools button:hover{color:var(--red)}
 
-/* ---------- 浮窗：术语 / 随堂对话 ---------- */
-.float-pop{position:fixed;left:22px;top:74px;z-index:55;width:min(440px,calc(100vw - 28px));max-height:min(72vh,660px);background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 24px 60px rgba(0,0,0,.22);display:flex;flex-direction:column;overflow:hidden}
-.float-pop[hidden]{display:none!important}
-.float-pop.dragging{user-select:none}
-.float-pop.dragging .float-head{cursor:grabbing}
-.float-head{display:flex;align-items:center;gap:8px;padding:11px 14px;border-bottom:1px solid var(--line);font-weight:700;font-size:13.5px;flex:none;cursor:grab;user-select:none;touch-action:none;min-width:0}
-.float-head .muted{font-weight:400;white-space:nowrap}
-.float-head .spacer{margin-left:auto}
-.float-grip{opacity:.45;font-size:12px;letter-spacing:-2px;flex:none;cursor:grab}
-.float-title{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-.float-emoji{font-size:15px;line-height:1;flex:none}
-.float-text{overflow:hidden;text-overflow:ellipsis}
+/* ---------- FAB 面板内公用件（术语 / 问教练 / 写笔记） ---------- */
 .float-badge{min-width:18px;height:18px;border-radius:9px;background:var(--brand);color:#fff;font-size:10px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;padding:0 5px;line-height:1;flex:none}
-.float-body{overflow:auto;padding:12px 14px;flex:1;-webkit-overflow-scrolling:touch}
-.float-foot{padding:10px 12px;border-top:1px solid var(--line);display:flex;gap:8px;align-items:flex-end;background:var(--card);flex:none}
-.float-foot textarea{flex:1;width:auto;min-height:42px;max-height:120px;resize:vertical}
-.float-pop.min{width:48px;height:48px;max-height:none;border-radius:50%;padding:0}
-.float-pop.min .float-head{width:48px;height:48px;padding:0;border-bottom:0;display:grid;place-items:center;cursor:grab}
-.float-pop.min:hover{border-color:var(--brand);box-shadow:0 12px 36px rgba(0,0,0,.22);transform:translateY(-1px)}
-.float-pop.min .float-body,.float-pop.min .float-foot,.float-pop.min .chat-ctx,.float-pop.min .float-min,.float-pop.min .float-clear,.float-pop.min .float-grip,.float-pop.min .spacer,.float-pop.min .float-text,.float-pop.min .muted{display:none}
-.float-pop.min .float-emoji{font-size:21px}
-.float-pop.min .float-badge{position:absolute;top:-5px;right:-5px;min-width:16px;height:16px;border-radius:8px;font-size:9px;padding:0 4px}
+.fab-panel-head{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line);font-size:13px;font-weight:700;flex:none}
+.fab-panel-head .spacer{margin-left:auto}
+.fab-panel-head .float-badge{font-weight:700}
+.fp-close{border:0;background:transparent;color:var(--ink-3);font-size:17px;line-height:1;padding:0 3px;cursor:pointer;flex:none}
+.fp-close:hover{color:var(--brand)}
+.fab-panel-body{overflow:auto;padding:12px 14px;flex:1;min-height:0;-webkit-overflow-scrolling:touch}
+.fab-panel-foot{padding:10px 12px;border-top:1px solid var(--line);display:flex;gap:8px;align-items:flex-end;background:var(--card);flex:none}
+.fab-panel-foot textarea{flex:1;width:auto;min-height:42px;max-height:110px;resize:vertical}
 .gloss-tools{position:sticky;top:-12px;background:var(--card);padding:4px 0 10px;z-index:1}
 .chat-ctx{font-size:11.5px;color:var(--ink-3);padding:8px 14px;background:var(--bg);border-bottom:1px solid var(--line-soft);flex:none;line-height:1.6}
 .chat-msg{margin-bottom:10px;display:flex;flex-direction:column;gap:3px}
@@ -483,9 +471,9 @@ body[data-hl-off="1"] mark.hl-mark{background:transparent;border-bottom:0;paddin
   .sel-bubble .icon-btn{padding:8px 10px;font-size:14px}
   .hl-bubble{white-space:normal;flex-wrap:wrap;max-width:calc(100vw - 16px)}
 
-  /* 浮窗：别超出屏幕，交给系统滚动（不改 left/top，保住拖动） */
-  .float-pop{width:min(440px,calc(100vw - 16px));max-height:74vh}
-  .float-pop.min{width:48px;height:48px}
+  /* FAB 面板：贴边不溢出，高度交给系统滚动 */
+  .fab-panel{width:min(380px,calc(100vw - 28px));max-height:74vh}
+  #fabChat{width:min(400px,calc(100vw - 28px))}
   .footer{padding:0 14px calc(24px + env(safe-area-inset-bottom))}
 }
 /* 平板竖屏：两列侧栏别挤 */
@@ -543,17 +531,17 @@ body[data-hl-off="1"] mark.hl-mark{background:transparent;border-bottom:0;paddin
   .acct-menu{left:10px;right:10px;width:auto}
   .acct-item{padding:12px 10px;font-size:14.5px;min-height:44px}
 }
-/* ---------- 悬浮操作按钮：写笔记 / 问教练 / 打开笔记 ---------- */
+/* ---------- 悬浮操作按钮：写笔记 / 问教练 / 术语表 ---------- */
 .fab{position:fixed;right:22px;bottom:22px;z-index:56;width:52px;height:52px;transition:opacity .2s;touch-action:none}
 .fab-main{width:52px;height:52px;border-radius:50%;border:0;background:var(--brand);color:#fff;font-size:29px;font-weight:300;line-height:1;display:grid;place-items:center;box-shadow:0 6px 18px rgba(0,0,0,.24);cursor:grab;transition:transform .18s,box-shadow .18s;user-select:none;touch-action:none}
 .fab-main:hover{box-shadow:0 10px 26px rgba(0,0,0,.32)}
 .fab-main:active{cursor:grabbing}
 .fab-main.open{transform:rotate(45deg)}
-.fab-menu,.fab-note{position:absolute;right:0;bottom:calc(100% + 10px);z-index:1}
+.fab-menu,.fab-panel{position:absolute;right:0;bottom:calc(100% + 10px);z-index:1}
 .fab-menu{display:flex;flex-direction:column;align-items:flex-end;gap:9px;opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .16s,transform .16s,visibility .16s;pointer-events:none}
 .fab.open .fab-menu{opacity:1;visibility:visible;transform:none;pointer-events:auto}
-.fab.below .fab-menu,.fab.below .fab-note{top:calc(100% + 10px);bottom:auto}
-.fab.left .fab-menu,.fab.left .fab-note{left:0;right:auto;align-items:flex-start}
+.fab.below .fab-menu,.fab.below .fab-panel{top:calc(100% + 10px);bottom:auto}
+.fab.left .fab-menu,.fab.left .fab-panel{left:0;right:auto;align-items:flex-start}
 .fab-item{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 5px 5px 14px;box-shadow:0 4px 16px rgba(0,0,0,.18);cursor:pointer;max-width:calc(100vw - 40px);transform:scale(.45) translateY(14px);transform-origin:bottom right;opacity:0;transition:transform .22s cubic-bezier(.2,.9,.3,1),opacity .18s,border-color .15s}
 .fab.below .fab-item{transform:scale(.45) translateY(-14px);transform-origin:top right}
 .fab.left .fab-item{transform-origin:bottom left}
@@ -566,17 +554,22 @@ body[data-hl-off="1"] mark.hl-mark{background:transparent;border-bottom:0;paddin
 .fab.below.open .fab-item:nth-child(2){transition-delay:.05s}
 .fab.below.open .fab-item:nth-child(3){transition-delay:.08s}
 .fab-item:hover{border-color:var(--brand)}
+.fab-item.on{border-color:var(--brand);box-shadow:0 0 0 2px var(--brand-soft),0 4px 16px rgba(0,0,0,.18)}
 .fab-label{font-size:12.5px;font-weight:600;color:var(--ink);white-space:nowrap}
 .fab-ico{width:34px;height:34px;border-radius:50%;background:var(--brand-soft);color:var(--brand-ink);display:grid;place-items:center;font-size:16px;flex:none;position:relative}
 .fab-item[data-act="chat"] .fab-ico{background:#FFD666;color:#5A4300}
 .fab-ico .float-badge{position:absolute;top:-4px;right:-5px}
-.fab-note{width:min(300px,calc(100vw - 40px));background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;box-shadow:0 12px 32px rgba(0,0,0,.22);opacity:0;visibility:hidden;transform:scale(.85) translateY(10px);transform-origin:bottom right;transition:opacity .16s,transform .18s;pointer-events:none}
-.fab.below .fab-note{transform:scale(.85) translateY(-10px);transform-origin:top right}
-.fab.left .fab-note{transform-origin:bottom left}
-.fab.below.left .fab-note{transform-origin:top left}
-.fab.noteOpen .fab-note{opacity:1;visibility:visible;transform:scale(1) translateY(0);pointer-events:auto}
-.fab-note textarea{width:100%;min-height:78px;resize:vertical;font-size:13px}
+/* 三个功能面板共用一套「从按钮长出」的动画与定位 */
+.fab-panel{width:min(380px,calc(100vw - 40px));max-height:min(70vh,560px);background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 38px rgba(0,0,0,.26);display:flex;flex-direction:column;overflow:hidden;opacity:0;visibility:hidden;transform:scale(.85) translateY(10px);transform-origin:bottom right;transition:opacity .16s,transform .18s cubic-bezier(.2,.9,.3,1),visibility .16s;pointer-events:none}
+.fab.below .fab-panel{transform:scale(.85) translateY(-10px);transform-origin:top right}
+.fab.left .fab-panel{transform-origin:bottom left}
+.fab.below.left .fab-panel{transform-origin:top left}
+.fab[data-open="note"] #fabNote,.fab[data-open="chat"] #fabChat,.fab[data-open="gloss"] #fabGloss{opacity:1;visibility:visible;transform:scale(1) translateY(0);pointer-events:auto}
+.fab-panel .fab-panel-body{padding:12px}
+#fabNote .fab-panel-body textarea{width:100%;min-height:78px;resize:vertical;font-size:13px}
 .fab-note-ops{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
+#fabChat{width:min(400px,calc(100vw - 40px))}
+#fabGloss{width:min(380px,calc(100vw - 40px))}
 /* 侧边栏分页：笔记 / 功能 */
 .side-tabs{display:flex;gap:2px;background:var(--line-soft);border-radius:9px;padding:2px}
 .side-tab{border:0;background:transparent;color:var(--ink-3);font-size:12px;font-weight:600;padding:5px 11px;border-radius:7px;cursor:pointer;white-space:nowrap}
@@ -649,17 +642,12 @@ body[data-hl-off="1"] mark.hl-mark{background:transparent;border-bottom:0;paddin
   <button class="acct-item" id="btnCloud" role="menuitem">☁ 云同步<span class="acct-hint" id="acctSyncHint">未登录</span></button>
   <button class="acct-item" id="btnSettings" role="menuitem">⚙ 教练设置</button>
   <button class="acct-item" id="btnHistory" role="menuitem">🕘 历史主题</button>
-  <button class="acct-item" id="btnTheme" role="menuitem">◐ 深浅色<span class="acct-hint" id="acctThemeHint"></span></button>
-  <button class="acct-item" id="btnPalette" role="menuitem">🎨 主题配色<span class="acct-hint" id="acctPaletteHint">青绿</span></button>
   <div class="acct-sep"></div>
-  <button class="acct-item" id="btnGlossary" role="menuitem" aria-expanded="false" aria-controls="glossaryPop">📖 术语对照表</button>
-  <button class="acct-item" id="btnChat" role="menuitem" aria-expanded="false" aria-controls="chatPop">💬 问教练</button>
   <button class="acct-item" id="btnSpeak" role="menuitem"><span class="ai-ico">🔊</span> 朗读这一屏</button>
   <button class="acct-item" id="btnDictate" role="menuitem"><span class="ai-ico">🎤</span> 语音作答</button>
   <div class="acct-sep"></div>
   <button class="acct-item" id="acctCmd" role="menuitem">🎛 学习指令<span class="acct-hint">讲慢点 / 换说法</span></button>
   <button class="acct-item" id="acctRec" role="menuitem">📁 学习记录<span class="acct-hint">导出 / 导入</span></button>
-  <button class="acct-item" id="acctPanel" role="menuitem">📊 数据面板<span class="acct-hint">地图 / 复习 / 掌握度</span></button>
   <button class="acct-item" id="acctOut" role="menuitem">↪ 退出登录</button>
 </div>
 
@@ -668,20 +656,42 @@ body[data-hl-off="1"] mark.hl-mark{background:transparent;border-bottom:0;paddin
   <div class="maincol" id="maincol"></div>
 </div>
 
-<!-- 悬浮操作按钮：写笔记 / 问教练 / 打开笔记 -->
+<!-- 悬浮操作按钮：写笔记 / 问教练 / 术语表；三个功能共用「从按钮长出」的面板 -->
 <div class="fab" id="fabWrap">
-  <div class="fab-note" id="fabNote">
-    <textarea id="fabNoteText" placeholder="写点什么…记到笔记里" aria-label="笔记内容"></textarea>
-    <div class="fab-note-ops">
-      <button class="btn ghost sm" id="fabNoteCancel" type="button">取消</button>
-      <button class="btn primary sm" id="fabNoteSave" type="button">记下来</button>
+  <!-- 写笔记 -->
+  <div class="fab-panel" id="fabNote" data-panel="note" role="dialog" aria-label="写笔记">
+    <div class="fab-panel-head"><b>📝 写笔记</b><span class="spacer"></span><button type="button" class="fp-close" data-fab-close aria-label="收起">×</button></div>
+    <div class="fab-panel-body"><textarea id="fabNoteText" placeholder="写点什么…记到笔记里" aria-label="笔记内容"></textarea>
+      <div class="fab-note-ops">
+        <button class="btn ghost sm" id="fabNoteCancel" type="button">取消</button>
+        <button class="btn primary sm" id="fabNoteSave" type="button">记下来</button>
+      </div>
     </div>
+  </div>
+  <!-- 问教练 -->
+  <div class="fab-panel" id="fabChat" data-panel="chat" role="dialog" aria-label="问教练">
+    <div class="fab-panel-head"><b>💬 问教练</b><span class="float-badge" id="chatBadge" hidden>0</span><span class="spacer"></span>
+      <button type="button" class="btn ghost sm" onclick="clearChat()">清空</button>
+      <button type="button" class="fp-close" data-fab-close aria-label="收起">×</button></div>
+    <div class="chat-ctx" id="chatCtx"></div>
+    <div class="fab-panel-body" id="chatList"></div>
+    <div class="fab-panel-foot">
+      <textarea id="chatInput" placeholder="就当前这一关、这道题接着问…（Enter 发送，Shift+Enter 换行）" aria-label="问教练输入"></textarea>
+      <button class="btn primary sm" id="btnChatSend" type="button">发送</button>
+    </div>
+  </div>
+  <!-- 术语表 -->
+  <div class="fab-panel" id="fabGloss" data-panel="gloss" role="dialog" aria-label="术语对照表">
+    <div class="fab-panel-head"><b>📖 术语表</b><span class="float-badge" id="glossaryBadge" hidden>0</span><span class="spacer"></span>
+      <button type="button" class="fp-close" data-fab-close aria-label="收起">×</button></div>
+    <div class="fab-panel-body" id="glossaryPopBody"></div>
   </div>
   <div class="fab-menu" id="fabMenu">
     <button class="fab-item" data-act="note" type="button"><span class="fab-label">写笔记</span><span class="fab-ico">📝</span></button>
-    <button class="fab-item" data-act="chat" type="button"><span class="fab-label">问教练</span><span class="fab-ico">💬</span></button>
+    <button class="fab-item" data-act="chat" type="button"><span class="fab-label">问教练</span><span class="fab-ico">💬<span class="float-badge" id="chatBadgeItem" hidden>0</span></span></button>
+    <button class="fab-item" data-act="gloss" type="button"><span class="fab-label">术语表</span><span class="fab-ico">📖<span class="float-badge" id="glossBadgeItem" hidden>0</span></span></button>
   </div>
-  <button class="fab-main" id="fabMain" type="button" aria-label="快捷操作：写笔记、问教练" aria-expanded="false">+</button>
+  <button class="fab-main" id="fabMain" type="button" aria-label="快捷操作：写笔记、问教练、术语表" aria-expanded="false">+</button>
 </div>
 
 <!-- 主题配色 -->
@@ -843,11 +853,7 @@ body[data-hl-off="1"] mark.hl-mark{background:transparent;border-bottom:0;paddin
     </div>
     <div class="side-group">
       <div class="side-gt">快捷功能</div>
-      <button class="side-link" data-go="btnNew">＋ 新主题</button>
       <button class="side-link" data-go="btnHistory">🕘 历史主题</button>
-      <button class="side-link" data-go="btnPanel">📊 数据面板</button>
-      <button class="side-link" data-go="btnGlossary">📖 术语对照表</button>
-      <button class="side-link" data-go="btnChat">💬 问教练</button>
       <button class="side-link" data-go="btnSpeak">🔊 朗读这一屏</button>
       <button class="side-link" data-go="btnDictate">🎤 语音作答</button>
       <button class="side-link" data-go="acctCmd">🎛 学习指令</button>
@@ -858,8 +864,6 @@ body[data-hl-off="1"] mark.hl-mark{background:transparent;border-bottom:0;paddin
       <button class="side-link" data-go="acctLogin" id="sideLogin">👤 登录 / 注册</button>
       <button class="side-link" data-go="btnCloud">☁ 云同步</button>
       <button class="side-link" data-go="btnSettings">⚙ 教练设置</button>
-      <button class="side-link" data-go="btnThemeTop">◐ 深浅色</button>
-      <button class="side-link" data-go="btnPaletteTop">🎨 主题配色</button>
       <button class="side-link" data-go="acctOut" id="sideOut">↪ 退出登录</button>
     </div>
     <div class="side-foot">学习教练 · 左侧栏</div>
@@ -1046,36 +1050,6 @@ body[data-hl-off="1"] mark.hl-mark{background:transparent;border-bottom:0;paddin
     <div class="sub">这是每次生成 / 判卷时随请求发出的系统提示词。用来核对 Skills 和 MCP 声明有没有生效；API Key 与 MCP Token 都不在里面。</div>
     <textarea id="promptPreview" readonly style="min-height:320px;font-family:ui-monospace,Consolas,monospace;font-size:12px"></textarea>
     <div class="btn-row"><button class="btn primary" onclick="closeModal('maskPrompt')">关闭</button></div>
-  </div>
-</div>
-
-<!-- 术语浮窗：贴着触发按钮弹出，可拖动；收起成圆形按钮 -->
-<div class="float-pop" id="glossaryPop" hidden>
-  <div class="float-head">
-    <span class="float-grip" aria-hidden="true">⠿</span>
-    <span class="float-title"><span class="float-emoji">📖</span><span class="float-text">术语对照表</span></span>
-    <span class="float-badge" id="glossaryBadge" hidden>0</span>
-    <span class="spacer"></span>
-    <button class="icon-btn float-min" onclick="minimizeFloat('glossaryPop')" title="收起成圆形按钮（点按钮再展开）" aria-label="收起术语浮窗">▾</button>
-  </div>
-  <div class="float-body" id="glossaryPopBody"></div>
-</div>
-
-<!-- 随堂对话：默认上下文 = 当前关卡 + 当前题目；可拖动，收起成圆形按钮 -->
-<div class="float-pop" id="chatPop" hidden>
-  <div class="float-head">
-    <span class="float-grip" aria-hidden="true">⠿</span>
-    <span class="float-title"><span class="float-emoji">💬</span><span class="float-text">问教练</span></span>
-    <span class="float-badge" id="chatBadge" hidden>0</span>
-    <span class="spacer"></span>
-    <button class="btn ghost sm float-clear" onclick="clearChat()">清空</button>
-    <button class="icon-btn float-min" onclick="minimizeFloat('chatPop')" title="收起成圆形按钮（点按钮再展开）" aria-label="收起对话浮窗">▾</button>
-  </div>
-  <div class="chat-ctx" id="chatCtx"></div>
-  <div class="float-body" id="chatList"></div>
-  <div class="float-foot">
-    <textarea id="chatInput" placeholder="就当前这一关、这道题接着问…（Enter 发送，Shift+Enter 换行）"></textarea>
-    <button class="btn primary sm" id="btnChatSend">发送</button>
   </div>
 </div>
 
@@ -2127,13 +2101,15 @@ function renderGlossary(){
     if(!S.glossary.length){
       box.innerHTML='<div class="empty">遇到缩写会自动记到这里<br>（中文全称 / 英文全称 / 一句话作用）</div>';
     } else {
-      box.innerHTML='<div class="muted" style="margin-bottom:8px">已收录 '+S.glossary.length+' 条，点开浮窗可滚动、可搜索。</div>'+
+      box.innerHTML='<div class="muted" style="margin-bottom:8px">已收录 '+S.glossary.length+' 条，点开面板可滚动、可搜索。</div>'+
         '<div class="chip-row" style="margin-bottom:10px">'+S.glossary.slice(-4).map(g=>'<span class="chip">'+esc(g.abbr)+'</span>').join('')+'</div>'+
-        '<button class="btn soft sm" onclick="openGlossary(this)">📖 打开术语浮窗</button>';
+        '<button class="btn soft sm" onclick="openGlossary(this)">📖 打开术语表</button>';
     }
   }
-  const badge=$('#glossaryBadge');
-  if(badge){ badge.hidden = !S.glossary.length; badge.textContent = S.glossary.length > 99 ? '99+' : S.glossary.length; }
+  const n=S.glossary.length;
+  [['#glossaryBadge'],['#glossBadgeItem']].forEach(([sel])=>{
+    const badge=$(sel); if(badge){ badge.hidden = !n; badge.textContent = n > 99 ? '99+' : String(n); }
+  });
   renderGlossaryPop();
 }
 function renderGlossaryPop(){
@@ -2152,162 +2128,11 @@ function renderGlossList(){
     ? '<table class="glossary-table"><tr><th>缩写</th><th>全称 / 作用</th></tr>'+list.map(g=>'<tr><td><code>'+esc(g.abbr)+'</code></td><td><b>'+esc(g.zh||g.en||'')+'</b>'+(g.en&&g.zh?'<div class="muted">'+esc(g.en)+'</div>':'')+(g.desc?'<div class="muted">'+esc(g.desc)+'</div>':'')+'</td></tr>').join('')+'</table>'
     : '<div class="empty">'+(S.glossary.length?'没有匹配的术语':'还没有术语。答题时遇到的缩写会自动记进来。')+'</div>';
 }
-/* ---------- 浮窗：贴着触发点弹出 / 拖动 / 收起成小条 ---------- */
-const FLOAT_IDS = ['glossaryPop','chatPop'];
-const FLOAT_UI = { glossaryPop:{left:null,top:null}, chatPop:{left:null,top:null} };
+/* ---------- 顶部栏高度：笔记抽屉定位用（浮窗机制已废弃） ---------- */
 function floatTopMin(){
   const tb=document.querySelector('.topbar');
   const b=tb?tb.getBoundingClientRect().bottom:0;
   return Math.max(8, Math.round(b)+8);
-}
-function floatBtn(id){ return id==='glossaryPop' ? $('#btnGlossary') : id==='chatPop' ? $('#btnChat') : null; }
-function updateFloatButtons(){
-  FLOAT_IDS.forEach(id=>{
-    const el=$('#'+id), btn=floatBtn(id);
-    if(!btn) return;
-    const on=!!el && !el.hidden;
-    btn.classList.toggle('on', on);
-    btn.setAttribute('aria-expanded', on ? 'true' : 'false');
-  });
-}
-function clampFloat(el){
-  if(!el || el.hidden) return null;
-  const margin=8, minTop=floatTopMin();
-  const w=el.offsetWidth || 440, h=el.offsetHeight || 48;
-  const maxLeft=Math.max(margin, window.innerWidth - w - margin);
-  const maxTop=Math.max(minTop, window.innerHeight - Math.min(h,48) - margin);
-  let left=parseFloat(el.style.left), top=parseFloat(el.style.top);
-  if(!isFinite(left)) left=margin;
-  if(!isFinite(top)) top=minTop;
-  left=Math.min(Math.max(left,margin), maxLeft);
-  top=Math.min(Math.max(top,minTop), maxTop);
-  el.style.left=left+'px'; el.style.top=top+'px';
-  const ui=FLOAT_UI[el.id]; if(ui){ ui.left=left; ui.top=top; }
-  return {left,top};
-}
-function placeFloat(el, trigger){
-  const w=el.offsetWidth || 440;
-  const h=el.offsetHeight || 460;
-  const minTop=floatTopMin();
-  const fitH=Math.min(h, window.innerHeight - minTop - 16);
-  let left, top;
-  if(trigger && typeof trigger.getBoundingClientRect === 'function'){
-    const r=trigger.getBoundingClientRect();
-    left=r.left;
-    top=r.bottom+8;
-    if(top + fitH > window.innerHeight - 8){
-      const above=r.top - fitH - 8;
-      top = above >= minTop ? above : Math.max(minTop, window.innerHeight - fitH - 8);
-    }
-  } else {
-    left=window.innerWidth - w - 22;
-    top=minTop;
-  }
-  left=Math.min(Math.max(left,8), Math.max(8, window.innerWidth - w - 8));
-  top=Math.min(Math.max(top,minTop), Math.max(minTop, window.innerHeight - Math.min(fitH,48) - 8));
-  el.style.left=left+'px'; el.style.top=top+'px';
-  const ui=FLOAT_UI[el.id]; if(ui){ ui.left=left; ui.top=top; }
-}
-function showFloat(id, trigger){
-  const el=$('#'+id); if(!el) return;
-  const wasMin=el.classList.contains('min');
-  el.hidden=false;
-  if(id==='glossaryPop') renderGlossaryPop();
-  if(id==='chatPop') renderChat();
-  el.classList.remove('min');
-  const head=el.querySelector('.float-head'); if(head) head.title='拖动标题栏可移动';
-  if(trigger){
-    placeFloat(el, trigger);
-  } else if(wasMin){
-    clampFloat(el);
-  } else {
-    const ui=FLOAT_UI[id];
-    if(ui && isFinite(ui.left) && isFinite(ui.top)){
-      el.style.left=ui.left+'px'; el.style.top=ui.top+'px'; clampFloat(el);
-    } else {
-      placeFloat(el, null);
-    }
-  }
-  updateFloatButtons();
-}
-function hideFloat(id){
-  const el=$('#'+id); if(!el) return;
-  el.hidden=true;
-  el.classList.remove('min','dragging');
-  const head=el.querySelector('.float-head'); if(head) head.removeAttribute('title');
-  updateFloatButtons();
-}
-function minimizeFloat(id){
-  const el=$('#'+id); if(!el || el.hidden) return;
-  const r=el.getBoundingClientRect();
-  el.style.left=r.left+'px'; el.style.top=r.top+'px';
-  el.classList.add('min');
-  const head=el.querySelector('.float-head'); if(head) head.title='点击展开 · 可拖动';
-  requestAnimationFrame(()=>{ clampFloat(el); updateFloatButtons(); });
-  updateFloatButtons();
-}
-function expandFloat(id){
-  const el=$('#'+id); if(!el || el.hidden) return;
-  const r=el.getBoundingClientRect();
-  el.style.left=r.left+'px'; el.style.top=r.top+'px';
-  el.classList.remove('min');
-  const head=el.querySelector('.float-head'); if(head) head.title='拖动标题栏可移动';
-  requestAnimationFrame(()=>{ clampFloat(el); updateFloatButtons(); });
-  updateFloatButtons();
-}
-function toggleFloat(id, trigger){
-  const el=$('#'+id); if(!el) return;
-  if(el.hidden) showFloat(id, trigger);
-  else hideFloat(id);
-}
-function openGlossary(trigger){ showFloat('glossaryPop', trigger); }
-function openChat(trigger){ showFloat('chatPop', trigger); }
-function closeFloat(id){ hideFloat(id); }   // 兼容旧调用
-function bindFloatDrag(el){
-  const head=el.querySelector('.float-head'); if(!head) return;
-  head.addEventListener('pointerdown',e=>{
-    if(e.button != null && e.button !== 0) return;
-    if(e.target.closest('button,input,textarea,a,select')) return;
-    el._wasDragged=false;
-    const r=el.getBoundingClientRect();
-    const startX=e.clientX, startY=e.clientY, startLeft=r.left, startTop=r.top;
-    const minTop=floatTopMin();
-    const w=el.offsetWidth, headerH=Math.min(el.offsetHeight,48);
-    let moved=false;
-    el.classList.add('dragging');
-    const onMove=ev=>{
-      const dx=ev.clientX-startX, dy=ev.clientY-startY;
-      if(!moved && Math.abs(dx)+Math.abs(dy)<3) return;
-      moved=true;
-      const left=Math.min(Math.max(startLeft+dx,8), Math.max(8, window.innerWidth-w-8));
-      const top=Math.min(Math.max(startTop+dy,minTop), Math.max(minTop, window.innerHeight-headerH-8));
-      el.style.left=left+'px'; el.style.top=top+'px';
-      const ui=FLOAT_UI[el.id]; if(ui){ ui.left=left; ui.top=top; }
-    };
-    const onUp=()=>{
-      window.removeEventListener('pointermove',onMove);
-      window.removeEventListener('pointerup',onUp);
-      window.removeEventListener('pointercancel',onUp);
-      el.classList.remove('dragging');
-      el._wasDragged=moved;
-      clampFloat(el);
-    };
-    window.addEventListener('pointermove',onMove);
-    window.addEventListener('pointerup',onUp,{once:true});
-    window.addEventListener('pointercancel',onUp,{once:true});
-    e.preventDefault();
-  });
-  head.addEventListener('click',e=>{
-    if(!el.classList.contains('min')) return;
-    if(e.target.closest('button,input,textarea,a,select')) return;
-    if(el._wasDragged){ el._wasDragged=false; return; }
-    expandFloat(el.id);
-  });
-}
-function initFloatPanels(){
-  FLOAT_IDS.forEach(id=>{ const el=$('#'+id); if(el) bindFloatDrag(el); });
-  updateFloatButtons();
-  window.addEventListener('resize',()=>FLOAT_IDS.forEach(id=>clampFloat($('#'+id))));
 }
 
 /* ---------- 随堂对话：默认上下文 = 当前关卡 + 当前题目 ---------- */
@@ -2353,8 +2178,10 @@ function clearChat(){
   S.chats[k]=[]; save(); renderChat();
 }
 function renderChat(){
-  const badge=$('#chatBadge');
-  if(badge){ const n=chatListFor(chatKey()).length; badge.hidden = !n; badge.textContent = n > 99 ? '99+' : n; }
+  const nChat=chatListFor(chatKey()).length;
+  [['#chatBadge'],['#chatBadgeItem']].forEach(([sel])=>{
+    const badge=$(sel); if(badge){ badge.hidden = !nChat; badge.textContent = nChat > 99 ? '99+' : String(nChat); }
+  });
   const ctx=$('#chatCtx');
   if(ctx) ctx.textContent='上下文：'+(S.view==='learn'&&S.levels[S.cur] ? (S.levels[S.cur].id+' · '+(S.levels[S.cur].title||'')+' · 第 '+((S.peekQ!=null?S.peekQ:S.qIndex)+1)+' 题'+(S.peekQ!=null?'（回看）':'')) : (S.topic||'还没有主题'));
   const list=$('#chatList'); if(!list) return;
@@ -3655,7 +3482,6 @@ function syncThemeIcon(){
   b.textContent=dark?'☀':'☾';
   b.title=dark?'切换到浅色':'切换到深色';
 }
-$('#btnTheme').onclick=toggleTheme;
 $('#btnThemeTop').onclick=toggleTheme;
 $('#progressLine').onclick=openProgress;
 $('#genClose').onclick=()=>{ clearTimeout(genHideTimer); genHide(); };
@@ -3666,11 +3492,9 @@ $('#btnImportExt').onclick=importExtCfg;
 $('#btnResetExt').onclick=resetExtCfg;
 $('#btnSpeak').onclick=toggleSpeak;
 $('#btnDictate').onclick=startDictation;
-$('#btnGlossary').onclick=e=>toggleFloat('glossaryPop', e.currentTarget);
-$('#btnChat').onclick=e=>toggleFloat('chatPop', e.currentTarget);
 $('#btnChatSend').onclick=sendChat;
 $('#chatInput').addEventListener('keydown',e=>{ if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); sendChat(); } });
-document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ closeFloat('glossaryPop'); closeFloat('chatPop'); } });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape' && typeof closeFabFeature==='function') closeFabFeature(); });
 $('#btnNew').onclick=startNewTopic;
 $('#btnHistory').onclick=()=>{ renderHistory(); openModal('maskHistory'); };
 $('#btnExportAll').onclick=exportAllArchives;
@@ -3725,10 +3549,9 @@ function noteContext(){
 }
 function updateNotesBadge(count){
   const n=notesAll.length, shown=(typeof count==='number'?count:n);
-  const b=$('#notesBadge'), r=$('#notesRailCount'), f=$('#fabNotesBadge');
+  const b=$('#notesBadge'), r=$('#notesRailCount');
   if(b){ b.hidden=!n; b.textContent=n>99?'99+':String(n); }
   if(r){ r.hidden=!n; r.textContent=n>99?'99+':String(n); }
-  if(f){ f.hidden=!n; f.textContent=n>99?'99+':String(n); }
   const c=$('#notesCount'); if(c) c.textContent=(typeof count==='number'&&count!==n)?('显示 '+count+' / 共 '+n+' 条'):(n+' 条');
 }
 function syncNotesTop(){
@@ -4039,7 +3862,7 @@ function nodeEl(n){ return n && n.nodeType===3 ? n.parentElement : n; }
 function selExcluded(n){
   const el=nodeEl(n);
   if(!el || typeof el.closest!=='function') return true;
-  return !!el.closest('input,textarea,select,[contenteditable=""],[contenteditable="true"],.sel-bubble,.notes-drawer,.notes-rail,.mask,.float-pop');
+  return !!el.closest('input,textarea,select,[contenteditable=""],[contenteditable="true"],.sel-bubble,.notes-drawer,.notes-rail,.mask,.fab,.fab-panel');
 }
 function selectionInfo(){
   const sel=window.getSelection();
@@ -4164,7 +3987,6 @@ function setPanelOpen(on, which){
   if(on && typeof syncNotesTop==='function') syncNotesTop();
 }
 $('#btnPanel').onclick=()=>setPanelOpen(!$('#dataPanel').classList.contains('open'), 'data');
-$('#acctPanel').onclick=()=>setPanelOpen(true, 'data');
 $('#acctCmd').onclick=()=>setPanelOpen(true, 'cmd');
 $('#acctRec').onclick=()=>setPanelOpen(true, 'rec');
 $('#btnPanelClose').onclick=()=>setPanelOpen(false);
@@ -4204,14 +4026,19 @@ function syncThemeHint(){
 }
 syncThemeHint();
 
-/* ---------- 悬浮操作按钮：写笔记 / 问教练 / 打开笔记（可拖动，菜单按位置生长） ---------- */
+/* ---------- 悬浮操作按钮：写笔记 / 问教练 / 术语表（可拖动，面板从按钮长出） ---------- */
 const fabWrap=$('#fabWrap'), fabMain=$('#fabMain'), fabNoteText=$('#fabNoteText');
 const FAB_POS_KEY=LS+'-fab-pos';
-let fabActive=null; // 当前展开的功能：'note' | 'chat' | null
+const FAB_PANELS={note:'#fabNote', chat:'#fabChat', gloss:'#fabGloss'};
+let fabActive=null; // 当前展开的功能：'note' | 'chat' | 'gloss' | null
 function placeFabMenu(){
   const r=fabWrap.getBoundingClientRect(), size=r.width||52;
-  const below=(window.innerHeight-(r.top+size))>185;
-  const alignLeft=r.left<240;
+  // 面板比菜单高：按当前展开内容决定朝上还是朝下、左对齐还是右对齐
+  const panel=fabActive&&$(FAB_PANELS[fabActive]);
+  const need=panel?Math.min(panel.offsetHeight||360,window.innerHeight-90):185;
+  const wide=panel?Math.min(panel.offsetWidth||380,window.innerWidth-60):240;
+  const below=(window.innerHeight-(r.top+size))>need;
+  const alignLeft=r.left<wide;
   fabWrap.classList.toggle('below',below);
   fabWrap.classList.toggle('above',!below);
   fabWrap.classList.toggle('left',alignLeft);
@@ -4221,17 +4048,44 @@ function setFabOpen(on){
   if(!fabWrap) return;
   if(on) placeFabMenu();
   fabWrap.classList.toggle('open',!!on);
-  if(!on){ fabWrap.classList.remove('noteOpen'); }
+  if(!on) fabWrap.removeAttribute('data-open');
   fabMain.textContent=on?'×':'+';
   fabMain.setAttribute('aria-expanded',on?'true':'false');
 }
-function closeFabNote(){ if(fabWrap){ fabWrap.classList.remove('noteOpen'); if(fabNoteText) fabNoteText.value=''; } if(fabActive==='note') fabActive=null; }
-/* 关闭 FAB 当前展开的功能，动画原路收回 */
-function closeFabFeature(){
-  if(fabActive==='note'){ closeFabNote(); }
-  else if(fabActive==='chat'){ hideFloat('chatPop'); fabActive=null; }
-  else { closeFabNote(); }
+function syncFabItemHighlight(){
+  fabWrap.querySelectorAll('.fab-item').forEach(b=>b.classList.toggle('on',b.dataset.act===fabActive));
 }
+/* 关闭当前面板，带原路收回动画；清空笔记草稿 */
+function closeFabFeature(){
+  if(!fabWrap) return;
+  fabWrap.removeAttribute('data-open');
+  if(fabNoteText) fabNoteText.value='';
+  fabActive=null;
+  syncFabItemHighlight();
+  fabMain.textContent='+';
+  fabMain.setAttribute('aria-expanded','false');
+}
+function closeFabNote(){ if(fabActive==='note') closeFabFeature(); }
+/* 打开某个功能面板：渲染内容 → 定位 → 长出 */
+function openFabFeature(act){
+  if(!FAB_PANELS[act]) return;
+  if(fabActive===act){ setFabOpen(false); closeFabFeature(); return; }   // 再点同一项：原路收回
+  closeFabFeature();
+  setFabOpen(false);
+  fabActive=act;
+  placeFabMenu();
+  fabWrap.setAttribute('data-open',act);
+  syncFabItemHighlight();
+  fabMain.textContent='×';
+  fabMain.setAttribute('aria-expanded','true');
+  if(act==='note' && fabNoteText) requestAnimationFrame(()=>{ if(fabActive==='note') fabNoteText.focus(); });
+  if(act==='chat') renderChat();
+  if(act==='gloss') renderGlossaryPop();
+}
+/* 供正文里的「本关术语」「就这题问教练」调用：统一改走 FAB 面板 */
+function openGlossary(){ openFabFeature('gloss'); }
+function openChat(){ openFabFeature('chat'); }
+function closeFloat(){ closeFabFeature(); }   // 兼容旧调用
 function clampFab(){
   if(!fabWrap.style.left) return;
   const size=fabWrap.offsetWidth||52;
@@ -4267,7 +4121,7 @@ if(fabMain){
     if(!fabDrag) return;
     const dx=e.clientX-fabDrag.x, dy=e.clientY-fabDrag.y;
     if(!fabDrag.moved && Math.abs(dx)+Math.abs(dy)<4) return;
-    if(!fabDrag.moved){ setFabOpen(false); closeFabNote(); fabDrag.moved=true; }
+    if(!fabDrag.moved){ setFabOpen(false); closeFabFeature(); fabDrag.moved=true; }
     const size=fabWrap.offsetWidth||52;
     const left=Math.min(Math.max(fabDrag.left+dx,8),Math.max(8,window.innerWidth-size-8));
     const top=Math.min(Math.max(fabDrag.top+dy,8),Math.max(8,window.innerHeight-size-8));
@@ -4285,27 +4139,14 @@ if(fabMain){
     e.stopPropagation();
     if(fabBlockClick) return;
     // 有功能展开时，先原路收回；否则才开合菜单
-    if(fabActive){ closeFabFeature(); setFabOpen(false); return; }
+    if(fabActive){ closeFabFeature(); return; }
     setFabOpen(!fabWrap.classList.contains('open'));
   };
   fabWrap.querySelectorAll('.fab-item').forEach(b=>{
-    b.onclick=e=>{
-      e.stopPropagation();
-      const act=b.dataset.act;
-      // 再点同一功能：原路收回
-      if(fabActive===act){ closeFabFeature(); setFabOpen(false); return; }
-      closeFabFeature();
-      setFabOpen(false);
-      fabActive=act;
-      if(act==='note'){
-        fabWrap.classList.add('noteOpen');
-        if(fabNoteText) requestAnimationFrame(()=>{ if(fabWrap.classList.contains('noteOpen')) fabNoteText.focus(); });
-      }else if(act==='chat') showFloat('chatPop', fabMain);
-    };
+    b.onclick=e=>{ e.stopPropagation(); openFabFeature(b.dataset.act); };
   });
   document.addEventListener('click',e=>{
     if(fabWrap.contains(e.target)) return;
-    if(e.target.closest && e.target.closest('#chatPop')) return;
     if(fabActive) closeFabFeature();
     if(fabWrap.classList.contains('open')) setFabOpen(false);
   });
@@ -4319,6 +4160,7 @@ if(fabMain){
     if((e.ctrlKey||e.metaKey) && e.key==='Enter'){ e.preventDefault(); $('#fabNoteSave').click(); }
     else if(e.key==='Escape'){ e.stopPropagation(); closeFabNote(); }
   });
+  fabWrap.querySelectorAll('[data-fab-close]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); closeFabFeature(); });
 }
 
 /* ---------- 主题配色 ---------- */
@@ -4364,7 +4206,6 @@ function renderPaletteList(){
     b.onclick=()=>{ applyPalette(b.dataset.palette); renderPaletteList(); };
   });
 }
-if($('#btnPalette')) $('#btnPalette').onclick=()=>{ renderPaletteList(); openModal('maskPalette'); };
 if($('#btnPaletteTop')) $('#btnPaletteTop').onclick=()=>{ renderPaletteList(); openModal('maskPalette'); };
 try{ curPalette=localStorage.getItem(PALETTE_KEY)||'jade'; }catch(e){}
 applyPalette(curPalette);
@@ -4389,8 +4230,8 @@ document.querySelectorAll('#funcView .side-link').forEach(b=>{
   b.onclick=()=>{
     const go=b.dataset.go, target=go&&$('#'+go);
     if(!target){ toast('入口暂不可用'); return; }
-    // 就地浮窗/朗读不收侧栏；会打开面板或弹窗的收起侧栏
-    const KEEP_OPEN=['btnChat','btnSpeak','btnDictate','btnPaletteTop','btnThemeTop'];
+    // 就地工具（朗读/语音）不收侧栏；会打开面板或弹窗的收起侧栏
+    const KEEP_OPEN=['btnSpeak','btnDictate'];
     if(KEEP_OPEN.indexOf(go)<0) setNotesOpen(false);
     target.click();
   };
@@ -4464,7 +4305,6 @@ setNotesOpen(notesStartOpen);
 
 /* 恢复时：若在答题中，重新生成打包数据 */
 if(S.view==='learn' && !S.packs[S.levels[S.cur] && S.levels[S.cur].id] && S.engine!=='ai') ensurePack().then(render);
-initFloatPanels();
 render();
 
 /* ================= 跨设备互通：快照导出 / 导入合并 =================
@@ -4883,7 +4723,7 @@ function syncThemeColor(){
   m.setAttribute('content', document.body.getAttribute('data-theme')==='dark' ? '#141A1C' : '#0F6E56');
 }
 syncThemeColor();
-document.getElementById('btnTheme').addEventListener('click', syncThemeColor);
+if($('#btnThemeTop')) $('#btnThemeTop').addEventListener('click', syncThemeColor);
 /* 图解全屏查看器事件：拖拽平移 / 滚轮缩放 / 双指捏合 / 双击 / Esc */
 (function initVizViewer(){
   const body=$('#vizZoomBody'), stage=$('#vizStage'); if(!body) return;
