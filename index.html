@@ -4665,7 +4665,7 @@ function cloudUi(){
   if(ao) ao.hidden=!on;                // 没登录时不显示退出登录
   if(hint) hint.textContent = on ? (cloudMeta.lastSync ? fmtClock(cloudMeta.lastSync) : '立即同步') : '未登录';
   const lg=$('#btnCloudLogin'), sy=$('#btnCloudSync'), out=$('#btnCloudOut'), auto=$('#cloudAuto');
-  if(lg) lg.hidden=on;
+  if(lg){ lg.hidden=on; lg.disabled=!cloudAvailable() || on; lg.title=cloudAvailable()?'':'这个域名用不了云端登录，只能用本机存储'; }
   if(out) out.hidden=!on;
   if(sy) sy.disabled=!on;
   if(auto) auto.checked = cloudMeta.auto!==false;
@@ -4674,7 +4674,7 @@ function cloudUi(){
     const ph=u.phone||u.phoneNumber||'';
     setCloudStatus('已登录'+(ph?'（'+maskPhone(ph)+'）':'')+' · '+(cloudMeta.lastSync?'上次同步 '+fmtClock(cloudMeta.lastSync):'还没同步过'));
   } else if(!cloudAvailable()){
-    setCloudStatus('云同步只在 WorkBuddy 发布链接里可用（当前是 '+location.hostname+'），这里的数据仍然只存在本机。');
+    setCloudStatus('云同步只在 WorkBuddy 发布链接里可用（当前是 '+location.hostname+'）：云端登录接口只认它自己的域名，别的域名发验证码会被浏览器拦掉。这里的数据仍然只存在本机，下面①②的手动快照照常能跨设备搬。');
   } else {
     setCloudStatus('还没登录。登录后手机和电脑用同一个账号就能自动同步。');
   }
@@ -4792,7 +4792,10 @@ async function cloudRestore(){
   }
 }
 $('#btnCloud').onclick=()=>{ $('#syncLocalInfo').textContent=syncSummary(); $('#syncPreview').textContent=''; cloudUi(); openModal('maskSync'); };
-$('#btnCloudLogin').onclick=()=>{ setAuthMsg(''); $('#authPhoneErr').textContent=''; openModal('maskAuth'); warmCloudSdk(); };
+$('#btnCloudLogin').onclick=()=>{
+  if(!cloudAvailable()){ cloudUi(); toast('这个域名用不了云端登录（验证码接口只认 WorkBuddy 域名），数据留在本机'); return; }
+  setAuthMsg(''); $('#authPhoneErr').textContent=''; openModal('maskAuth'); warmCloudSdk();
+};
 $('#authPhone').addEventListener('input', ()=>{ $('#authPhoneErr').textContent=''; });
 $('#btnAuthCode').onclick=async()=>{
   const phone=($('#authPhone').value||'').trim();
