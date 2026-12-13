@@ -75,6 +75,8 @@ a{color:var(--blue);text-decoration:none}
 @keyframes vpulse{50%{opacity:.6}}
 .icon-btn{border:1px solid var(--line);background:var(--card);border-radius:9px;padding:6px 10px;font-size:12.5px;color:var(--ink-2);transition:.15s}
 .icon-btn:hover{border-color:var(--brand);color:var(--brand)}
+.icon-btn.icon-round{width:32px;height:32px;padding:0;border-radius:50%;display:grid;place-items:center;font-size:15px;line-height:1}
+.palette-dot{width:17px;height:17px;border-radius:50%;background:var(--brand);border:2px solid var(--card);box-shadow:0 0 0 1px var(--line);display:block}
 
 /* ---------- 布局 ---------- */
 .layout{max-width:1500px;margin:0 auto;padding:20px;display:grid;grid-template-columns:250px minmax(0,1fr) 288px;gap:18px;align-items:start}
@@ -260,9 +262,9 @@ body[data-notes-open="1"] .notes-rail{display:none}
 .notes-scrim[hidden]{display:none!important}
 @media(min-width:1280px){.notes-scrim{display:none!important}}
 
-.notes-drawer{position:fixed;right:0;top:var(--notes-top,64px);bottom:0;z-index:36;width:min(360px,92vw);background:var(--card);border-left:1px solid var(--line);box-shadow:-14px 0 40px rgba(20,40,45,.12);display:flex;flex-direction:column;transform:translateX(101%);transition:transform .22s ease;visibility:hidden}
+.notes-drawer{position:fixed;left:0;top:var(--notes-top,64px);bottom:0;z-index:36;width:min(360px,92vw);background:var(--card);border-right:1px solid var(--line);box-shadow:14px 0 40px rgba(20,40,45,.12);display:flex;flex-direction:column;transform:translateX(-101%);transition:transform .22s ease;visibility:hidden}
 body[data-notes-open="1"] .notes-drawer{transform:none;visibility:visible}
-@media(min-width:1280px){body[data-notes-open="1"] .layout{padding-right:380px}}
+@media(min-width:1280px){body[data-notes-open="1"] .layout{padding-left:380px}}
 @media(max-width:760px){.notes-drawer{width:100vw}}
 .notes-head{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line);flex:none}
 .notes-head b{font-size:13.5px}
@@ -575,7 +577,19 @@ body[data-hl-off="1"] mark.hl-mark{background:transparent;border-bottom:0;paddin
 .fab.noteOpen .fab-note{opacity:1;visibility:visible;transform:scale(1) translateY(0);pointer-events:auto}
 .fab-note textarea{width:100%;min-height:78px;resize:vertical;font-size:13px}
 .fab-note-ops{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
-body[data-notes-open="1"] .fab{opacity:0;pointer-events:none}
+/* 侧边栏分页：笔记 / 功能 */
+.side-tabs{display:flex;gap:2px;background:var(--line-soft);border-radius:9px;padding:2px}
+.side-tab{border:0;background:transparent;color:var(--ink-3);font-size:12px;font-weight:600;padding:5px 11px;border-radius:7px;cursor:pointer;white-space:nowrap}
+.side-tab.on{background:var(--card);color:var(--brand-ink);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.drawer-view{display:flex;flex-direction:column;min-height:0;flex:1}
+.drawer-view[hidden]{display:none!important}
+.side-id{display:flex;align-items:center;gap:11px;padding:16px 14px 14px;border-bottom:1px solid var(--line-soft)}
+.side-id .acct-id b{font-size:14px}
+.side-group{padding:14px 12px 4px}
+.side-gt{font-size:11px;font-weight:700;color:var(--ink-3);letter-spacing:.06em;margin:0 4px 8px}
+.side-link{display:block;width:100%;border:0;background:transparent;border-radius:9px;padding:10px 11px;margin-bottom:3px;font-size:13.5px;color:var(--ink);text-align:left;cursor:pointer;transition:.12s}
+.side-link:hover{background:var(--brand-soft);color:var(--brand-ink)}
+.side-foot{padding:16px;text-align:center;color:var(--ink-3);font-size:11px;border-top:1px solid var(--line-soft);margin-top:8px}
 @media(hover:hover) and (pointer:fine){
   .fab:hover .fab-menu{opacity:1;visibility:visible;transform:none;pointer-events:auto}
   .fab:hover .fab-item{transform:scale(1) translateY(0);opacity:1}
@@ -607,7 +621,9 @@ body[data-notes-open="1"] .fab{opacity:0;pointer-events:none}
     <div class="topic-chip" id="topicChip">未选择主题</div>
     <div class="progress-line clickable" id="progressLine" title="点开进度总览，可跳到任意一关" role="button">📍 进度：还没开局 ｜ 填一个想学的主题就能开始</div>
         <div class="top-actions">
-      <button class="icon-btn" id="btnNotes" title="划选页面文字，快速记进侧边笔记区" aria-expanded="false" aria-controls="notesDrawer">📝 <span class="t-lbl">笔记</span> <span class="float-badge" id="notesBadge" hidden>0</span></button>
+      <button class="icon-btn icon-round" id="btnThemeTop" title="切换深浅色" aria-label="切换深浅色">☾</button>
+      <button class="icon-btn icon-round" id="btnPaletteTop" title="切换主题配色" aria-label="切换主题配色"><span class="palette-dot" id="paletteDot"></span></button>
+      <button class="icon-btn" id="btnNotes" title="打开左侧栏：笔记与功能" aria-expanded="false" aria-controls="notesDrawer">📝 <span class="t-lbl">笔记</span> <span class="float-badge" id="notesBadge" hidden>0</span></button>
       <button class="icon-btn" id="btnPanel" title="数据面板：关卡地图 / 到期复习 / 术语 / 掌握度" aria-expanded="false" aria-controls="dataPanel">📊 <span class="t-lbl">数据</span></button>
       <button class="icon-btn" id="btnNew" title="开一个新主题" aria-label="新主题">＋ <span class="t-lbl">新主题</span></button>
       <button class="acct-btn" id="btnAcct" aria-haspopup="menu" aria-expanded="false" aria-controls="acctMenu" title="账号、设置与更多"><span class="acct-ava" id="acctAva">👤</span><span class="t-lbl" id="acctLbl">登录</span></button>
@@ -664,9 +680,8 @@ body[data-notes-open="1"] .fab{opacity:0;pointer-events:none}
   <div class="fab-menu" id="fabMenu">
     <button class="fab-item" data-act="note" type="button"><span class="fab-label">写笔记</span><span class="fab-ico">📝</span></button>
     <button class="fab-item" data-act="chat" type="button"><span class="fab-label">问教练</span><span class="fab-ico">💬</span></button>
-    <button class="fab-item" data-act="notes" type="button"><span class="fab-label">打开笔记</span><span class="fab-ico">📖<span class="float-badge" id="fabNotesBadge" hidden>0</span></span></button>
   </div>
-  <button class="fab-main" id="fabMain" type="button" aria-label="快捷操作：写笔记、问教练、打开笔记" aria-expanded="false">+</button>
+  <button class="fab-main" id="fabMain" type="button" aria-label="快捷操作：写笔记、问教练" aria-expanded="false">+</button>
 </div>
 
 <!-- 主题配色 -->
@@ -790,31 +805,65 @@ body[data-notes-open="1"] .fab{opacity:0;pointer-events:none}
 <!-- 侧边笔记区：常驻在 body 层级，不会被 render() 重建 -->
 <div class="notes-scrim" id="notesScrim" hidden></div>
 <button class="notes-rail" id="notesRail" title="打开侧边笔记区" aria-label="打开侧边笔记区">📝 笔记<span class="nb" id="notesRailCount" hidden>0</span></button>
-<aside class="notes-drawer" id="notesDrawer" aria-label="侧边笔记区" aria-hidden="true">
+<aside class="notes-drawer" id="notesDrawer" aria-label="左侧栏：笔记与功能" aria-hidden="true">
   <div class="notes-head">
-    <b>📝 划线笔记</b><span class="nc" id="notesCount">0 条</span>
+    <div class="side-tabs" role="tablist">
+      <button class="side-tab on" data-tab="notes" role="tab" aria-selected="true">📝 笔记</button>
+      <button class="side-tab" data-tab="func" role="tab" aria-selected="false">⚙ 功能</button>
+    </div>
+    <span class="nc" id="notesCount">0 条</span>
     <span class="spacer"></span>
-    <button class="icon-btn" id="btnNotesClose" title="收起笔记区" aria-label="收起笔记区">›</button>
+    <button class="icon-btn" id="btnNotesClose" title="收起侧边栏" aria-label="收起侧边栏">‹</button>
   </div>
-  <div class="notes-tools">
-    <input type="text" id="notesSearch" placeholder="搜原文 / 批注 / 关卡">
-    <div class="seg" id="notesScope">
-      <button type="button" class="on" data-scope="current">当前主题</button>
-      <button type="button" data-scope="all">全部</button>
+  <div class="drawer-view" id="notesView">
+    <div class="notes-tools">
+      <input type="text" id="notesSearch" placeholder="搜原文 / 批注 / 关卡">
+      <div class="seg" id="notesScope">
+        <button type="button" class="on" data-scope="current">当前主题</button>
+        <button type="button" data-scope="all">全部</button>
+      </div>
+      <div class="btn-row">
+        <button class="btn ghost sm" id="btnNotesExport">导出 Markdown</button>
+        <button class="btn ghost sm" id="btnNotesCopyAll">复制全部</button>
+        <button class="btn ghost sm" id="btnNotesClear">清空</button>
+      </div>
+      <div class="hl-tools">
+        <label><input type="checkbox" id="hlShow" checked> 显示高亮</label>
+        <span id="hlStat">0 处</span>
+        <button type="button" id="btnHlClear">清除全部高亮</button>
+      </div>
     </div>
-    <div class="btn-row">
-      <button class="btn ghost sm" id="btnNotesExport">导出 Markdown</button>
-      <button class="btn ghost sm" id="btnNotesCopyAll">复制全部</button>
-      <button class="btn ghost sm" id="btnNotesClear">清空</button>
-    </div>
-    <div class="hl-tools">
-      <label><input type="checkbox" id="hlShow" checked> 显示高亮</label>
-      <span id="hlStat">0 处</span>
-      <button type="button" id="btnHlClear">清除全部高亮</button>
-    </div>
+    <div class="notes-list" id="notesList"></div>
+    <div class="notes-tip">划选文字 → 「🖍 高亮」只标记原文，「📝 记到笔记」标记并收进这里（Alt+H / Alt+N）。高亮会跟着页面重画、刷新、换主题一直保留；点正文里的高亮可换色、取消或跳到笔记。笔记与高亮只存在这台设备，随时可导出。</div>
   </div>
-  <div class="notes-list" id="notesList"></div>
-  <div class="notes-tip">划选文字 → 「🖍 高亮」只标记原文，「📝 记到笔记」标记并收进这里（Alt+H / Alt+N）。高亮会跟着页面重画、刷新、换主题一直保留；点正文里的高亮可换色、取消或跳到笔记。笔记与高亮只存在这台设备，随时可导出。</div>
+  <div class="drawer-view" id="funcView" hidden>
+    <div class="side-id">
+      <span class="acct-ava big" id="sideAva">👤</span>
+      <div class="acct-id"><b id="sideName">未登录</b><span id="sideSub">登录后手机和电脑自动同步</span></div>
+    </div>
+    <div class="side-group">
+      <div class="side-gt">快捷功能</div>
+      <button class="side-link" data-go="btnNew">＋ 新主题</button>
+      <button class="side-link" data-go="btnHistory">🕘 历史主题</button>
+      <button class="side-link" data-go="btnPanel">📊 数据面板</button>
+      <button class="side-link" data-go="btnGlossary">📖 术语对照表</button>
+      <button class="side-link" data-go="btnChat">💬 问教练</button>
+      <button class="side-link" data-go="btnSpeak">🔊 朗读这一屏</button>
+      <button class="side-link" data-go="btnDictate">🎤 语音作答</button>
+      <button class="side-link" data-go="acctCmd">🎛 学习指令</button>
+      <button class="side-link" data-go="acctRec">📁 学习记录</button>
+    </div>
+    <div class="side-group">
+      <div class="side-gt">账号与设置</div>
+      <button class="side-link" data-go="acctLogin" id="sideLogin">👤 登录 / 注册</button>
+      <button class="side-link" data-go="btnCloud">☁ 云同步</button>
+      <button class="side-link" data-go="btnSettings">⚙ 教练设置</button>
+      <button class="side-link" data-go="btnThemeTop">◐ 深浅色</button>
+      <button class="side-link" data-go="btnPaletteTop">🎨 主题配色</button>
+      <button class="side-link" data-go="acctOut" id="sideOut">↪ 退出登录</button>
+    </div>
+    <div class="side-foot">学习教练 · 左侧栏</div>
+  </div>
 </aside>
 
 <!-- 设置弹窗 -->
@@ -3592,7 +3641,22 @@ $('#btnTestCfg').onclick=async()=>{
     console.error('[连通测试失败]', e);
   }finally{ renderDiag(); btn.textContent='测一下连通'; btn.disabled=false; }
 };
-$('#btnTheme').onclick=()=>{ const d=document.body.getAttribute('data-theme')==='dark'; document.body.setAttribute('data-theme',d?'light':'dark'); localStorage.setItem(LS+'-theme',d?'light':'dark'); if(typeof syncThemeHint==='function') syncThemeHint(); };
+function toggleTheme(){
+  const d=document.body.getAttribute('data-theme')==='dark';
+  document.body.setAttribute('data-theme',d?'light':'dark');
+  localStorage.setItem(LS+'-theme',d?'light':'dark');
+  if(typeof syncThemeHint==='function') syncThemeHint();
+  syncThemeIcon();
+  if(typeof curPalette!=='undefined') applyPalette(curPalette);
+}
+function syncThemeIcon(){
+  const b=$('#btnThemeTop'); if(!b) return;
+  const dark=document.body.getAttribute('data-theme')==='dark';
+  b.textContent=dark?'☀':'☾';
+  b.title=dark?'切换到浅色':'切换到深色';
+}
+$('#btnTheme').onclick=toggleTheme;
+$('#btnThemeTop').onclick=toggleTheme;
 $('#progressLine').onclick=openProgress;
 $('#genClose').onclick=()=>{ clearTimeout(genHideTimer); genHide(); };
 $('#genRetry').onclick=()=>{ genRetry(); };
@@ -4143,6 +4207,7 @@ syncThemeHint();
 /* ---------- 悬浮操作按钮：写笔记 / 问教练 / 打开笔记（可拖动，菜单按位置生长） ---------- */
 const fabWrap=$('#fabWrap'), fabMain=$('#fabMain'), fabNoteText=$('#fabNoteText');
 const FAB_POS_KEY=LS+'-fab-pos';
+let fabActive=null; // 当前展开的功能：'note' | 'chat' | null
 function placeFabMenu(){
   const r=fabWrap.getBoundingClientRect(), size=r.width||52;
   const below=(window.innerHeight-(r.top+size))>185;
@@ -4156,11 +4221,17 @@ function setFabOpen(on){
   if(!fabWrap) return;
   if(on) placeFabMenu();
   fabWrap.classList.toggle('open',!!on);
-  if(!on) fabWrap.classList.remove('noteOpen');
+  if(!on){ fabWrap.classList.remove('noteOpen'); }
   fabMain.textContent=on?'×':'+';
   fabMain.setAttribute('aria-expanded',on?'true':'false');
 }
-function closeFabNote(){ if(fabWrap){ fabWrap.classList.remove('noteOpen'); if(fabNoteText) fabNoteText.value=''; } }
+function closeFabNote(){ if(fabWrap){ fabWrap.classList.remove('noteOpen'); if(fabNoteText) fabNoteText.value=''; } if(fabActive==='note') fabActive=null; }
+/* 关闭 FAB 当前展开的功能，动画原路收回 */
+function closeFabFeature(){
+  if(fabActive==='note'){ closeFabNote(); }
+  else if(fabActive==='chat'){ hideFloat('chatPop'); fabActive=null; }
+  else { closeFabNote(); }
+}
 function clampFab(){
   if(!fabWrap.style.left) return;
   const size=fabWrap.offsetWidth||52;
@@ -4213,24 +4284,30 @@ if(fabMain){
   fabMain.onclick=e=>{
     e.stopPropagation();
     if(fabBlockClick) return;
+    // 有功能展开时，先原路收回；否则才开合菜单
+    if(fabActive){ closeFabFeature(); setFabOpen(false); return; }
     setFabOpen(!fabWrap.classList.contains('open'));
   };
   fabWrap.querySelectorAll('.fab-item').forEach(b=>{
     b.onclick=e=>{
       e.stopPropagation();
       const act=b.dataset.act;
+      // 再点同一功能：原路收回
+      if(fabActive===act){ closeFabFeature(); setFabOpen(false); return; }
+      closeFabFeature();
       setFabOpen(false);
+      fabActive=act;
       if(act==='note'){
         fabWrap.classList.add('noteOpen');
         if(fabNoteText) requestAnimationFrame(()=>{ if(fabWrap.classList.contains('noteOpen')) fabNoteText.focus(); });
       }else if(act==='chat') showFloat('chatPop', fabMain);
-      else if(act==='notes') setNotesOpen(true);
     };
   });
   document.addEventListener('click',e=>{
     if(fabWrap.contains(e.target)) return;
+    if(e.target.closest && e.target.closest('#chatPop')) return;
+    if(fabActive) closeFabFeature();
     if(fabWrap.classList.contains('open')) setFabOpen(false);
-    if(fabWrap.classList.contains('noteOpen')) closeFabNote();
   });
   $('#fabNoteCancel').onclick=closeFabNote;
   $('#fabNoteSave').onclick=()=>{
@@ -4263,6 +4340,8 @@ function applyPalette(key){
   else document.body.setAttribute('data-palette',key);
   try{ localStorage.setItem(PALETTE_KEY,key); }catch(e){}
   const h=$('#acctPaletteHint'); if(h) h.textContent='当前：'+PALETTES[key].name;
+  const dot=$('#paletteDot'); if(dot) dot.style.background=getComputedStyle(document.body).getPropertyValue('--brand').trim();
+  const pt=$('#btnPaletteTop'); if(pt) pt.title='主题配色：'+PALETTES[key].name;
   syncPaletteList();
 }
 function syncPaletteList(){
@@ -4286,12 +4365,36 @@ function renderPaletteList(){
   });
 }
 if($('#btnPalette')) $('#btnPalette').onclick=()=>{ renderPaletteList(); openModal('maskPalette'); };
+if($('#btnPaletteTop')) $('#btnPaletteTop').onclick=()=>{ renderPaletteList(); openModal('maskPalette'); };
 try{ curPalette=localStorage.getItem(PALETTE_KEY)||'jade'; }catch(e){}
 applyPalette(curPalette);
+syncThemeIcon();
 
 $('#notesRail').onclick=()=>setNotesOpen(true);
 $('#btnNotesClose').onclick=()=>setNotesOpen(false);
 $('#notesScrim').onclick=()=>setNotesOpen(false);
+
+/* 左侧栏分页：笔记 / 功能 */
+function setDrawerTab(tab){
+  const nv=$('#notesView'), fv=$('#funcView');
+  if(nv) nv.hidden=tab!=='notes';
+  if(fv) fv.hidden=tab!=='func';
+  document.querySelectorAll('.side-tab').forEach(t=>{
+    const on=t.dataset.tab===tab; t.classList.toggle('on',on); t.setAttribute('aria-selected',on?'true':'false');
+  });
+}
+document.querySelectorAll('.side-tab').forEach(t=>t.onclick=()=>setDrawerTab(t.dataset.tab));
+/* 左侧栏功能入口：转发到现有按钮的点击逻辑，复用同一套函数 */
+document.querySelectorAll('#funcView .side-link').forEach(b=>{
+  b.onclick=()=>{
+    const go=b.dataset.go, target=go&&$('#'+go);
+    if(!target){ toast('入口暂不可用'); return; }
+    // 就地浮窗/朗读不收侧栏；会打开面板或弹窗的收起侧栏
+    const KEEP_OPEN=['btnChat','btnSpeak','btnDictate','btnPaletteTop','btnThemeTop'];
+    if(KEEP_OPEN.indexOf(go)<0) setNotesOpen(false);
+    target.click();
+  };
+});
 $('#notesSearch').addEventListener('input',e=>{ notesQuery=e.target.value; renderNotes(); });
 $('#notesScope').addEventListener('click',e=>{
   const b=e.target.closest('button[data-scope]'); if(!b) return;
