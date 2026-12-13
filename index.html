@@ -37,6 +37,19 @@ body[data-theme="dark"]{
   --sel-bg:#2B5C4B;
   --shadow:0 1px 2px rgba(0,0,0,.2),0 8px 24px rgba(0,0,0,.18);
 }
+/* 主题配色：默认青绿写在 :root / dark 里；下面六套按 data-palette 覆盖品牌色与辅助色 */
+body[data-palette="bento"]{--brand:#E4603A;--brand-soft:#FFF0E9;--brand-ink:#8F3418;--blue:#2E6FB7;--blue-soft:#E8F1FA;--amber:#D88A1B;--amber-soft:#FCF1DC;--red:#C24535;--red-soft:#FBE9E5;--purple:#7E5AC4;--purple-soft:#F0EAFA}
+body[data-palette="brutal"]{--brand:#6C3BD1;--brand-soft:#EFE8FF;--brand-ink:#45218C;--blue:#1F5FD0;--blue-soft:#E7EEFF;--amber:#E5A400;--amber-soft:#FFF4D6;--red:#D93A4A;--red-soft:#FCE8EB;--purple:#6C3BD1;--purple-soft:#EFE8FF}
+body[data-palette="aurora"]{--brand:#109C8E;--brand-soft:#E0F6F2;--brand-ink:#075A52;--blue:#2B7FB8;--blue-soft:#E6F3FA;--amber:#C99627;--amber-soft:#FBF2DE;--red:#C3547A;--red-soft:#FBE9F0;--purple:#5F7CC4;--purple-soft:#ECF0FA}
+body[data-palette="clay"]{--brand:#C97879;--brand-soft:#FBEDEE;--brand-ink:#8A4547;--blue:#6E93B8;--blue-soft:#EDF3F8;--amber:#D9A96E;--amber-soft:#FBF3E8;--red:#B96B6B;--red-soft:#F9EAEA;--purple:#A38BB8;--purple-soft:#F3EEF8}
+body[data-palette="film"]{--brand:#B46B45;--brand-soft:#F8EDE4;--brand-ink:#794227;--blue:#4A7C8C;--blue-soft:#E8F1F3;--amber:#C9953F;--amber-soft:#FAF0DE;--red:#A8525C;--red-soft:#F7E8EA;--purple:#7A6A96;--purple-soft:#F0ECF6}
+body[data-palette="ink"]{--brand:#C0392B;--brand-soft:#FBE9E7;--brand-ink:#80251B;--blue:#5A6B78;--blue-soft:#EBEFF1;--amber:#A8753A;--amber-soft:#F7F0E5;--red:#C0392B;--red-soft:#FBE9E7;--purple:#7A5A5A;--purple-soft:#F2EBEB}
+body[data-theme="dark"][data-palette="bento"]{--brand:#FF8B6B;--brand-soft:#3A211A;--brand-ink:#FFC4B2;--blue:#7DB4E8;--blue-soft:#1C3047;--amber:#E5B35C;--amber-soft:#3B2E17;--red:#F08A7C;--red-soft:#3B2020;--purple:#B29AE8;--purple-soft:#2C2745}
+body[data-theme="dark"][data-palette="brutal"]{--brand:#A98BFF;--brand-soft:#2C2148;--brand-ink:#D4C4FF;--blue:#86AAFF;--blue-soft:#1C3047;--amber:#F0CC5C;--amber-soft:#3B2E17;--red:#FF8A9A;--red-soft:#3B2020;--purple:#A98BFF;--purple-soft:#2C2745}
+body[data-theme="dark"][data-palette="aurora"]{--brand:#4FD2C0;--brand-soft:#173B36;--brand-ink:#9BE8DC;--blue:#7DB4E8;--blue-soft:#1C3047;--amber:#E0B35C;--amber-soft:#3B2E17;--red:#EC8BAE;--red-soft:#3B2020;--purple:#9BABE8;--purple-soft:#2C2745}
+body[data-theme="dark"][data-palette="clay"]{--brand:#E5A0A1;--brand-soft:#3B2929;--brand-ink:#F5C9CA;--blue:#9DBBD6;--blue-soft:#1C3047;--amber:#DFB98C;--amber-soft:#3B2E17;--red:#D89A9A;--red-soft:#3B2020;--purple:#C1AED4;--purple-soft:#2C2745}
+body[data-theme="dark"][data-palette="film"]{--brand:#D89A74;--brand-soft:#3A2A20;--brand-ink:#F0C4A8;--blue:#8FB4BF;--blue-soft:#1C3047;--amber:#DDBB7A;--amber-soft:#3B2E17;--red:#D3949C;--red-soft:#3B2020;--purple:#AEA0C4;--purple-soft:#2C2745}
+body[data-theme="dark"][data-palette="ink"]{--brand:#E07060;--brand-soft:#3B211F;--brand-ink:#FFAFA3;--blue:#9DB0BC;--blue-soft:#1C3047;--amber:#CFA46E;--amber-soft:#3B2E17;--red:#E07060;--red-soft:#3B2020;--purple:#B09A9A;--purple-soft:#2C2745}
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
 body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:14px;line-height:1.65;-webkit-font-smoothing:antialiased}
@@ -528,6 +541,48 @@ body[data-hl-off="1"] mark.hl-mark{background:transparent;border-bottom:0;paddin
   .acct-menu{left:10px;right:10px;width:auto}
   .acct-item{padding:12px 10px;font-size:14.5px;min-height:44px}
 }
+/* ---------- 悬浮操作按钮：写笔记 / 问教练 / 打开笔记 ---------- */
+.fab{position:fixed;right:22px;bottom:22px;z-index:56;display:flex;flex-direction:column;align-items:flex-end;gap:9px;transition:opacity .2s}
+.fab-main{width:52px;height:52px;border-radius:50%;border:0;background:var(--brand);color:#fff;font-size:29px;font-weight:300;line-height:1;display:grid;place-items:center;box-shadow:0 6px 18px rgba(0,0,0,.24);cursor:pointer;transition:transform .18s,box-shadow .18s;flex:none}
+.fab-main:hover{box-shadow:0 10px 26px rgba(0,0,0,.32)}
+.fab-main.open{transform:rotate(45deg)}
+.fab-menu{display:flex;flex-direction:column;align-items:flex-end;gap:9px;opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .16s,transform .16s,visibility .16s;pointer-events:none}
+.fab.open .fab-menu{opacity:1;visibility:visible;transform:none;pointer-events:auto}
+.fab-item{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 5px 5px 14px;box-shadow:0 4px 16px rgba(0,0,0,.18);cursor:pointer;max-width:calc(100vw - 40px);transform:translateY(6px);opacity:0;transition:transform .16s,opacity .16s,border-color .15s}
+.fab.open .fab-item{transform:none;opacity:1}
+.fab.open .fab-item:nth-child(1){transition-delay:.02s}
+.fab.open .fab-item:nth-child(2){transition-delay:.05s}
+.fab.open .fab-item:nth-child(3){transition-delay:.08s}
+.fab-item:hover{border-color:var(--brand)}
+.fab-label{font-size:12.5px;font-weight:600;color:var(--ink);white-space:nowrap}
+.fab-ico{width:34px;height:34px;border-radius:50%;background:var(--brand-soft);color:var(--brand-ink);display:grid;place-items:center;font-size:16px;flex:none;position:relative}
+.fab-item[data-act="chat"] .fab-ico{background:#FFD666;color:#5A4300}
+.fab-ico .float-badge{position:absolute;top:-4px;right:-5px}
+.fab-note{width:min(300px,calc(100vw - 40px));background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;box-shadow:0 12px 32px rgba(0,0,0,.22);opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .16s,transform .16s;pointer-events:none}
+.fab.noteOpen .fab-note{opacity:1;visibility:visible;transform:none;pointer-events:auto}
+.fab-note textarea{width:100%;min-height:78px;resize:vertical;font-size:13px}
+.fab-note-ops{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
+body[data-notes-open="1"] .fab{opacity:0;pointer-events:none}
+@media(hover:hover) and (pointer:fine){
+  .fab:hover .fab-menu{opacity:1;visibility:visible;transform:none;pointer-events:auto}
+  .fab:hover .fab-item{transform:none;opacity:1}
+  .fab:hover .fab-main{transform:rotate(45deg)}
+}
+@media(max-width:760px){
+  .fab{right:14px;bottom:calc(14px + env(safe-area-inset-bottom))}
+  .fab-main{width:50px;height:50px}
+}
+/* ---------- 主题配色选择器 ---------- */
+.palette-list{display:flex;flex-direction:column;gap:8px}
+.palette-item{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:1px solid var(--line);border-radius:12px;padding:9px 13px;background:var(--bg);cursor:pointer;transition:.15s}
+.palette-item:hover{border-color:var(--brand);transform:translateX(2px)}
+.palette-item.on{border:2px solid var(--brand);background:var(--brand-soft);padding:8px 12px}
+.palette-dots{display:flex;align-items:center;flex:none}
+.palette-dots i{width:23px;height:23px;border-radius:50%;margin-left:-7px;border:2px solid var(--card);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.palette-dots i:first-child{margin-left:0}
+.palette-name{font-weight:700;font-size:13.5px;color:var(--ink)}
+.palette-item.on .palette-name{color:var(--brand-ink)}
+.palette-hint{font-size:11.5px;color:var(--ink-3);margin-left:auto}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -566,6 +621,7 @@ body[data-hl-off="1"] mark.hl-mark{background:transparent;border-bottom:0;paddin
   <button class="acct-item" id="btnSettings" role="menuitem">⚙ 教练设置</button>
   <button class="acct-item" id="btnHistory" role="menuitem">🕘 历史主题</button>
   <button class="acct-item" id="btnTheme" role="menuitem">◐ 深浅色<span class="acct-hint" id="acctThemeHint"></span></button>
+  <button class="acct-item" id="btnPalette" role="menuitem">🎨 主题配色<span class="acct-hint" id="acctPaletteHint">青绿</span></button>
   <div class="acct-sep"></div>
   <button class="acct-item" id="btnGlossary" role="menuitem" aria-expanded="false" aria-controls="glossaryPop">📖 术语对照表</button>
   <button class="acct-item" id="btnChat" role="menuitem" aria-expanded="false" aria-controls="chatPop">💬 问教练</button>
@@ -581,6 +637,32 @@ body[data-hl-off="1"] mark.hl-mark{background:transparent;border-bottom:0;paddin
 <div class="layout">
   <!-- 主舞台：默认只看这一块 -->
   <div class="maincol" id="maincol"></div>
+</div>
+
+<!-- 悬浮操作按钮：写笔记 / 问教练 / 打开笔记 -->
+<div class="fab" id="fabWrap">
+  <div class="fab-note" id="fabNote">
+    <textarea id="fabNoteText" placeholder="写点什么…记到笔记里" aria-label="笔记内容"></textarea>
+    <div class="fab-note-ops">
+      <button class="btn ghost sm" id="fabNoteCancel" type="button">取消</button>
+      <button class="btn primary sm" id="fabNoteSave" type="button">记下来</button>
+    </div>
+  </div>
+  <div class="fab-menu" id="fabMenu">
+    <button class="fab-item" data-act="note" type="button"><span class="fab-label">写笔记</span><span class="fab-ico">📝</span></button>
+    <button class="fab-item" data-act="chat" type="button"><span class="fab-label">问教练</span><span class="fab-ico">💬</span></button>
+    <button class="fab-item" data-act="notes" type="button"><span class="fab-label">打开笔记</span><span class="fab-ico">📖<span class="float-badge" id="fabNotesBadge" hidden>0</span></span></button>
+  </div>
+  <button class="fab-main" id="fabMain" type="button" aria-label="快捷操作：写笔记、问教练、打开笔记" aria-expanded="false">+</button>
+</div>
+
+<!-- 主题配色 -->
+<div class="mask" id="maskPalette">
+  <div class="modal" style="width:min(460px,100%)">
+    <h2>🎨 主题配色</h2>
+    <div class="sub">换一套配色，深浅色都适配；只存在这台设备</div>
+    <div class="palette-list" id="paletteList"></div>
+  </div>
 </div>
 
 <!-- 数据面板：默认收起，点顶栏「📊 数据」或头像菜单里的「数据面板」拉开 -->
@@ -3566,9 +3648,10 @@ function noteContext(){
 }
 function updateNotesBadge(count){
   const n=notesAll.length, shown=(typeof count==='number'?count:n);
-  const b=$('#notesBadge'), r=$('#notesRailCount');
+  const b=$('#notesBadge'), r=$('#notesRailCount'), f=$('#fabNotesBadge');
   if(b){ b.hidden=!n; b.textContent=n>99?'99+':String(n); }
   if(r){ r.hidden=!n; r.textContent=n>99?'99+':String(n); }
+  if(f){ f.hidden=!n; f.textContent=n>99?'99+':String(n); }
   const c=$('#notesCount'); if(c) c.textContent=(typeof count==='number'&&count!==n)?('显示 '+count+' / 共 '+n+' 条'):(n+' 条');
 }
 function syncNotesTop(){
@@ -4043,6 +4126,93 @@ function syncThemeHint(){
   h.textContent = document.body.getAttribute('data-theme')==='dark' ? '当前：深色' : '当前：浅色';
 }
 syncThemeHint();
+
+/* ---------- 悬浮操作按钮：写笔记 / 问教练 / 打开笔记 ---------- */
+const fabWrap=$('#fabWrap'), fabMain=$('#fabMain'), fabNoteText=$('#fabNoteText');
+function setFabOpen(on){
+  if(!fabWrap) return;
+  fabWrap.classList.toggle('open',!!on);
+  if(!on) fabWrap.classList.remove('noteOpen');
+  fabMain.textContent=on?'×':'+';
+  fabMain.setAttribute('aria-expanded',on?'true':'false');
+}
+function closeFabNote(){ if(fabWrap){ fabWrap.classList.remove('noteOpen'); if(fabNoteText) fabNoteText.value=''; } }
+if(fabMain){
+  fabMain.onclick=e=>{ e.stopPropagation(); setFabOpen(!fabWrap.classList.contains('open')); };
+  fabWrap.querySelectorAll('.fab-item').forEach(b=>{
+    b.onclick=e=>{
+      e.stopPropagation();
+      const act=b.dataset.act;
+      setFabOpen(false);
+      if(act==='note'){
+        fabWrap.classList.add('noteOpen');
+        if(fabNoteText) requestAnimationFrame(()=>{ if(fabWrap.classList.contains('noteOpen')) fabNoteText.focus(); });
+      }else if(act==='chat') showFloat('chatPop', fabMain);
+      else if(act==='notes') setNotesOpen(true);
+    };
+  });
+  document.addEventListener('click',e=>{
+    if(fabWrap.contains(e.target)) return;
+    if(fabWrap.classList.contains('open')) setFabOpen(false);
+    if(fabWrap.classList.contains('noteOpen')) closeFabNote();
+  });
+  $('#fabNoteCancel').onclick=closeFabNote;
+  $('#fabNoteSave').onclick=()=>{
+    const t=fabNoteText.value.trim();
+    if(!t){ toast('先写点什么'); fabNoteText.focus(); return; }
+    if(addNote(t)) closeFabNote();
+  };
+  fabNoteText.addEventListener('keydown',e=>{
+    if((e.ctrlKey||e.metaKey) && e.key==='Enter'){ e.preventDefault(); $('#fabNoteSave').click(); }
+    else if(e.key==='Escape'){ e.stopPropagation(); closeFabNote(); }
+  });
+}
+
+/* ---------- 主题配色 ---------- */
+const PALETTES={
+  jade:{name:'青绿',dots:['#0F6E56','#E1F5EE','#185FA5','#BA7517','#A32D2D']},
+  bento:{name:'便当',dots:['#2E6FB7','#37A66F','#F09B32','#E4603A','#7E5AC4']},
+  brutal:{name:'粗野',dots:['#6C3BD1','#E8447E','#F2C11B','#00A8B5','#F07824']},
+  aurora:{name:'极光',dots:['#159B8A','#3FB87C','#31B7C4','#3B78D1','#E36A9A']},
+  clay:{name:'黏土',dots:['#E8A29B','#F0C9A0','#E8DCC0','#9FBCD1','#B8A4CC']},
+  film:{name:'胶片',dots:['#CE7C4E','#5FA69A','#D98B9A','#8873A8','#D8C9A6']},
+  ink:{name:'墨朱',dots:['#F5F3F0','#9E2B26','#7A7A78','#2E2E2E','#C0392B']}
+};
+const PALETTE_KEY=LS+'-palette';
+let curPalette='jade';
+function applyPalette(key){
+  if(!PALETTES[key]) key='jade';
+  curPalette=key;
+  if(key==='jade') document.body.removeAttribute('data-palette');
+  else document.body.setAttribute('data-palette',key);
+  try{ localStorage.setItem(PALETTE_KEY,key); }catch(e){}
+  const h=$('#acctPaletteHint'); if(h) h.textContent='当前：'+PALETTES[key].name;
+  syncPaletteList();
+}
+function syncPaletteList(){
+  document.querySelectorAll('.palette-item').forEach(b=>{
+    const on=b.dataset.palette===curPalette;
+    b.classList.toggle('on',on);
+    b.setAttribute('aria-pressed',on?'true':'false');
+  });
+}
+function renderPaletteList(){
+  const box=$('#paletteList'); if(!box) return;
+  box.innerHTML=Object.keys(PALETTES).map(k=>{
+    const p=PALETTES[k], on=k===curPalette;
+    return '<button type="button" class="palette-item'+(on?' on':'')+'" data-palette="'+k+'" aria-pressed="'+on+'">'+
+      '<span class="palette-dots">'+p.dots.map(c=>'<i style="background:'+c+'"></i>').join('')+'</span>'+
+      '<span class="palette-name">'+p.name+'</span>'+
+      '<span class="palette-hint">'+(on?'✓ 使用中':'点击切换')+'</span></button>';
+  }).join('');
+  box.querySelectorAll('.palette-item').forEach(b=>{
+    b.onclick=()=>{ applyPalette(b.dataset.palette); renderPaletteList(); };
+  });
+}
+if($('#btnPalette')) $('#btnPalette').onclick=()=>{ renderPaletteList(); openModal('maskPalette'); };
+try{ curPalette=localStorage.getItem(PALETTE_KEY)||'jade'; }catch(e){}
+applyPalette(curPalette);
+
 $('#notesRail').onclick=()=>setNotesOpen(true);
 $('#btnNotesClose').onclick=()=>setNotesOpen(false);
 $('#notesScrim').onclick=()=>setNotesOpen(false);
